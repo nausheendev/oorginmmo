@@ -1,0 +1,43 @@
+Build a complete full-stack web application named "Oorgin" with the following requirements.
+
+SUMMARY:
+Oorgin is a platform to help users discover tools, services and mentors to earn online, and to generate personalized Income Blueprints (detailed 30/60/90-day earning plans). The app must include a Tools directory, Services directory, Mentor directory, Income Blueprint Generator (AI-powered), calculators, reviews, premium membership discounts (Oorgin Premium), newsletters, and admin panel with RBAC. Use AWS SES SMTP for email and AWS S3 for file storage. The frontend must be Next.js and the backend Node.js + Express. Both should be runnable in the same environment (Replit) and able to communicate.
+
+FEATURES:
+1) Content Types: Tools, Services, Mentors. Each with fields: name, slug, short_description, long_description, how_it_helps_to_make_money, features, pricing_public, oorgin_premium_price, supported_languages, available_countries, categories, tags, logo, screenshots, video_demo_url, website_url, affiliate_url, seo_title, seo_description, pros (AI-generated), cons (AI-generated), faqs (AI-generated), ratings, reviews.
+
+2) Submission forms with email verification and reCAPTCHA, file uploads via pre-signed S3 URLs.
+
+3) AI Generation: integrate an LLM to generate Pros/Cons and FAQs when a listing is submitted (use supplied long_description and features). Provide prompt templates and admin override UI.
+
+4) Income Blueprint Generator: multi-step questionnaire, on-site short preview, full detailed PDF/email delivery; recommended tools/services/mentors linked; 30/60/90 day roadmap, earning estimates, assumptions. Save plans in DB and allow premium priority delivery.
+
+5) Calculators: YouTube, Affiliate, Dropshipping, Blogging etc. Each calculator page must be an SEO asset: H1, intro, formula, example, FAQ, schema, email capture.
+
+6) Premium Membership: $30/year; display 'Oorgin Premium Price' on listings with discount label; admin can set premium prices.
+
+7) Admin Panel: RBAC with staff roles and permissions, audit logs, moderation queues, settings (AWS keys, SMTP, feature flags), analytics dashboard.
+
+8) Email: Use AWS SES SMTP. Implement double opt-in and newsletter preferences (SaaS tools, Affiliate tips, Freelancing, Side Hustles, Digital Products). Send AI plan via email.
+
+9) File storage: S3 for images and videos; use pre-signed URLs for direct uploads.
+
+10) SEO & Schema: Generate SEO-friendly pages and JSON-LD (Product/Service/Person/FAQ/HowTo). Optimize Income Blueprint landing page for 'Income Blueprint Generator' and similar keywords.
+
+11) Search: integrate Meilisearch for fast faceted search.
+
+12) Security & Compliance: SPF/DKIM/DMARC, TLS, rate limiting, input sanitization, file validation, GDPR export/delete.
+
+13) Dev Notes: Provide docker-compose or Replit run config. Seed DB with 30 tools, 20 services, 10 mentors. Provide API docs and Postman collection.
+
+Deliver output: UI pages, database models, API endpoints, forms, admin UI, AI prompts, seed data, and exportable project bundle or deployment configuration suitable for Replit.
+
+10. Additional Notes & Handoff
+Deliverables to hand to developer/agency:
+- This spec doc
+- OpenAPI/Swagger spec for backend
+- ER diagram & seed CSVs
+- Replit run config or docker-compose
+- Postman collection
+- Example AI prompts (for generation)
+- Admin and user UI mockups
