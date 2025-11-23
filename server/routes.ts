@@ -170,11 +170,20 @@ Respond with JSON in this format:
     }
   });
 
-  // Categories
-  app.get("/api/categories/:type?", async (req, res) => {
+  // Categories - support both /api/categories and /api/categories/:type
+  app.get("/api/categories/:type", async (req, res) => {
     try {
       const { type } = req.params;
       const categories = await storage.getCategories(type);
+      res.json(categories);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
       res.json(categories);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
