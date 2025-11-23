@@ -210,63 +210,100 @@ Respond with JSON in this format:
     }
   });
 
-  // Income Blueprint Generator
+  // AI Make Money Online Planner
   app.post("/api/blueprints/generate", async (req, res) => {
     try {
-      const { goals, currentSituation, skills, budget, timeCommitment, email } = req.body;
+      const { 
+        email, 
+        incomeGoal, 
+        monthlyBudget, 
+        country, 
+        age, 
+        targetCountry, 
+        experienceLevel, 
+        interests, 
+        skills, 
+        timeCommitment, 
+        goals 
+      } = req.body;
 
       // Create draft blueprint
       const blueprint = await storage.createBlueprint({
         email,
-        goals,
-        currentSituation,
+        incomeGoal,
+        monthlyBudget,
+        country,
+        age,
+        targetCountry,
+        experienceLevel,
+        interests,
         skills,
-        budget,
         timeCommitment,
+        goals,
         status: 'draft',
       });
 
-      // Generate AI blueprint
-      const prompt = `Create a detailed 30/60/90-day income roadmap for someone with these details:
+      // Enhanced AI prompt to help beginners find their niche
+      const budgetText = monthlyBudget > 0 ? `$${monthlyBudget}/month` : "no budget (recommend free tools only)";
+      const skillsText = skills && skills.length > 0 ? skills.join(', ') : "no specific skills yet";
+      const interestsText = interests && interests.length > 0 ? interests.join(', ') : "open to suggestions";
+      
+      const prompt = `You are an expert online income strategist helping someone earn money online. Analyze their profile and create a personalized plan.
 
-Goals: ${goals}
-Current Situation: ${currentSituation}
-Skills: ${skills.join(', ')}
-Budget: ${budget}/month
-Time Available: ${timeCommitment} hours/week
+PROFILE:
+- Income Goal: $${incomeGoal}/month
+- Monthly Budget: ${budgetText}
+- Location: ${country || "Not specified"}
+- Age: ${age || "Not specified"}
+- Target Audience: ${targetCountry || "Global"}
+- Experience Level: ${experienceLevel || "beginner"}
+- Interests: ${interestsText}
+- Current Skills: ${skillsText}
+- Time Available: ${timeCommitment || "Not specified"}
+- Main Goal: ${goals || "Start earning online"}
 
-Provide a personalized roadmap with:
-1. Month 1 (Days 1-30): Foundation phase with specific actionable steps
-2. Month 2 (Days 31-60): Growth phase with scaling strategies
-3. Month 3 (Days 61-90): Acceleration phase with optimization tactics
-4. Recommended tools and services (3-5 specific names)
-5. Realistic earning estimates for each month
-6. Key assumptions
+CRITICAL INSTRUCTIONS FOR BEGINNERS:
+If they are a beginner or have no skills, you MUST:
+1. Suggest a specific profitable niche based on their interests, location, and target audience
+2. Recommend a beginner-friendly income method (e.g., freelancing, content creation, affiliate marketing, online services)
+3. Explain WHY this niche and method are perfect for their situation
+4. Provide step-by-step guidance assuming zero prior knowledge
+5. If budget is $0, recommend only free tools and platforms
 
-Respond with JSON in this format:
+Create a realistic, actionable 30/60/90-day roadmap with:
+- Month 1: Foundation (learning, setup, first small wins)
+- Month 2: Growth (scaling, optimization, building systems)
+- Month 3: Acceleration (maximizing earnings, exploring new opportunities)
+
+Be honest about earnings - no hype! Base estimates on their experience level, time commitment, and budget.
+
+Respond with JSON in this exact format:
 {
+  "suggestedNiche": "specific niche recommendation with reasoning",
+  "suggestedMethod": "specific income method (e.g., Freelance Writing, YouTube Content Creation, Print on Demand)",
+  "whyThisWorks": "2-3 sentences explaining why this niche and method are perfect for their profile",
   "roadmap30": {
     "title": "Month 1: Foundation",
-    "focus": "...",
-    "steps": ["step1", "step2", ...]
+    "focus": "clear focus area",
+    "steps": ["specific action 1", "specific action 2", "specific action 3", "specific action 4", "specific action 5"]
   },
   "roadmap60": {
     "title": "Month 2: Growth",
-    "focus": "...",
-    "steps": ["step1", "step2", ...]
+    "focus": "clear focus area",
+    "steps": ["specific action 1", "specific action 2", "specific action 3", "specific action 4", "specific action 5"]
   },
   "roadmap90": {
     "title": "Month 3: Acceleration",
-    "focus": "...",
-    "steps": ["step1", "step2", ...]
+    "focus": "clear focus area",
+    "steps": ["specific action 1", "specific action 2", "specific action 3", "specific action 4", "specific action 5"]
   },
-  "recommendedTools": ["tool1", "tool2", ...],
+  "recommendedTools": ["tool 1 (free/paid)", "tool 2 (free/paid)", "tool 3 (free/paid)"],
   "earningEstimates": {
-    "month1": "estimate",
-    "month2": "estimate",
-    "month3": "estimate"
+    "month1": "$X - $Y",
+    "month2": "$X - $Y",
+    "month3": "$X - $Y"
   },
-  "assumptions": ["assumption1", "assumption2", ...]
+  "assumptions": ["assumption 1", "assumption 2", "assumption 3"]
 }`;
 
       const response = await openai.chat.completions.create({
@@ -274,7 +311,7 @@ Respond with JSON in this format:
         messages: [
           {
             role: "system",
-            content: "You are an expert business coach specializing in online income generation. Create detailed, realistic, actionable roadmaps. Respond with JSON only."
+            content: "You are an expert online income strategist who helps beginners find profitable niches and create realistic earning plans. Always provide specific, actionable advice. Be honest about earnings potential. Respond with valid JSON only."
           },
           {
             role: "user",
@@ -288,6 +325,8 @@ Respond with JSON in this format:
 
       // Update blueprint with AI-generated data
       await storage.updateBlueprint(blueprint.id, {
+        suggestedNiche: roadmap.suggestedNiche,
+        suggestedMethod: roadmap.suggestedMethod,
         roadmap30: roadmap.roadmap30,
         roadmap60: roadmap.roadmap60,
         roadmap90: roadmap.roadmap90,
@@ -297,8 +336,13 @@ Respond with JSON in this format:
         status: 'generated',
       });
 
-      res.json({ success: true, blueprintId: blueprint.id });
+      res.json({ 
+        success: true, 
+        blueprintId: blueprint.id,
+        message: "Your personalized plan has been generated! Check your email."
+      });
     } catch (error: any) {
+      console.error("Blueprint generation error:", error);
       res.status(500).json({ error: error.message });
     }
   });

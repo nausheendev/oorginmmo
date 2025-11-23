@@ -98,14 +98,22 @@ export const blueprints = pgTable("blueprints", {
   email: text("email").notNull(),
   status: blueprintStatusEnum("status").default("draft").notNull(),
   
-  // Questionnaire data
+  // Enhanced questionnaire data
+  incomeGoal: integer("income_goal"),
+  monthlyBudget: integer("monthly_budget"),
+  country: text("country"),
+  age: integer("age"),
+  targetCountry: text("target_country"),
+  experienceLevel: text("experience_level"),
+  interests: text("interests").array(),
   goals: text("goals"),
   currentSituation: text("current_situation"),
   skills: text("skills").array(),
-  budget: text("budget"),
   timeCommitment: text("time_commitment"),
   
   // Generated blueprint data
+  suggestedNiche: text("suggested_niche"),
+  suggestedMethod: text("suggested_method"),
   roadmap30: jsonb("roadmap_30").$type<any>(),
   roadmap60: jsonb("roadmap_60").$type<any>(),
   roadmap90: jsonb("roadmap_90").$type<any>(),
