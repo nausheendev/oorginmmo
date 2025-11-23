@@ -6,6 +6,19 @@ Oorgin is a full-stack web application designed to help users discover tools, se
 
 ## Recent Changes (November 2025)
 
+**AI Make Money Online Planner - Multi-Step Wizard UX (Latest)**
+- Transformed single-page form into beautiful 4-step wizard with smooth animations
+- Step 1: Goals & Budget (email*, incomeGoal*, monthlyBudget)
+- Step 2: Your Profile (country, age, targetCountry, experienceLevel*)
+- Step 3: Interests & Skills (12 interest checkboxes, skills, timeCommitment, goals)
+- Step 4: Review & Generate (summary view with generate button)
+- Features: Animated progress bar (25%/50%/75%/100%), step indicators with icons, fade/slide transitions
+- Responsive design: Mobile shows step numbers, tablet/desktop shows full step titles
+- Navigation: Back/Next buttons with validation, data persistence across steps
+- Performance: Conditional rendering for fast loading, optimized re-renders
+- Bug fixes: Fixed double-toggle on interest checkboxes (changed parent div to label, removed duplicate onClick handler)
+- End-to-end tested: All navigation, validation, data persistence, and form submission verified
+
 **AI Make Money Online Planner - Major Enhancement**
 - Renamed from "Income Blueprint Generator" to "AI Make Money Online Planner"
 - Moved to homepage as the primary feature (replacing generic hero section)
