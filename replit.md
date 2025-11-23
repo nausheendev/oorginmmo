@@ -2,7 +2,21 @@
 
 ## Overview
 
-Oorgin is a full-stack web application designed to help users discover tools, services, and mentors for earning money online. The platform includes directory listings with filtering and search capabilities, an AI-powered Income Blueprint Generator that creates personalized 30/60/90-day earning plans, and specialized calculators for various income streams (YouTube, Affiliate Marketing, Dropshipping, Blogging). The application features a premium membership tier offering exclusive discounts and benefits, user authentication with email verification, and comprehensive admin capabilities for content moderation and management.
+Oorgin is a full-stack web application designed to help users discover tools, services, and mentors for earning money online. The platform's centerpiece is the **AI Make Money Online Planner**—an intelligent tool that helps complete beginners find profitable niches and create personalized 30/60/90-day earning roadmaps. The platform also includes curated directory listings with filtering and search capabilities, specialized income calculators (YouTube, Affiliate Marketing, Dropshipping, Blogging), premium membership tier, user authentication, and comprehensive admin capabilities for content moderation and management.
+
+## Recent Changes (November 2025)
+
+**AI Make Money Online Planner - Major Enhancement**
+- Renamed from "Income Blueprint Generator" to "AI Make Money Online Planner"
+- Moved to homepage as the primary feature (replacing generic hero section)
+- Enhanced questionnaire with 11 comprehensive fields:
+  * Income goal, monthly budget, country, age, target audience country
+  * Experience level (beginner/intermediate/advanced)
+  * Interests (12 categories), skills, time commitment, goals
+- AI now suggests specific niches and income methods for beginners who don't know where to start
+- Added 8 SEO-optimized FAQs targeting keywords: "make money online planner", "AI income blueprint", "beginner online earning"
+- Created beginner-friendly UX with guidance text for every field
+- Database schema expanded with 9 new blueprint fields
 
 ## User Preferences
 
