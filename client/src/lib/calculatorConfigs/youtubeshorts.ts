@@ -6,6 +6,25 @@ export const youtubeShortsConfig: CalculatorConfig = {
   title: "YouTube Shorts Income Calculator",
   description: "Estimate your potential YouTube Shorts revenue from ads, creator bonuses, and monetization programs",
   headerImage: "/placeholder-youtube-shorts.jpg",
+  slug: "youtube-shorts",
+  
+  relatedCalculators: [
+    {
+      name: "YouTube Earnings Calculator",
+      href: "/calculators/youtube",
+      description: "Estimate long-form YouTube video ad revenue"
+    },
+    {
+      name: "TikTok Money Calculator",
+      href: "/calculators/tiktok",
+      description: "Calculate TikTok Creator Fund earnings"
+    },
+    {
+      name: "Instagram Money Calculator",
+      href: "/calculators/instagram",
+      description: "Estimate Instagram Reels and sponsored post income"
+    }
+  ],
   
   fields: [
     {

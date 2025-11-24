@@ -6,6 +6,25 @@ export const affiliateConfig: CalculatorConfig = {
   title: "Affiliate Marketing Calculator",
   description: "Calculate your potential affiliate commissions with conversion optimization insights",
   headerImage: "/placeholder-affiliate.jpg",
+  slug: "affiliate",
+  
+  relatedCalculators: [
+    {
+      name: "Blogging Revenue Calculator",
+      href: "/calculators/blogging",
+      description: "Calculate blog earnings with ad and affiliate income"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Estimate earnings from selling digital products"
+    },
+    {
+      name: "Newsletter Calculator",
+      href: "/calculators/newsletter",
+      description: "Calculate newsletter sponsorship and premium revenue"
+    }
+  ],
   
   fields: [
     {

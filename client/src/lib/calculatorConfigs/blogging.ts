@@ -6,6 +6,25 @@ export const bloggingConfig: CalculatorConfig = {
   title: "Blogging Revenue Calculator",
   description: "Project your blog earnings with country-based RPM and monetization strategies",
   headerImage: "/placeholder-blogging.jpg",
+  slug: "blogging",
+  
+  relatedCalculators: [
+    {
+      name: "Affiliate Marketing Calculator",
+      href: "/calculators/affiliate",
+      description: "Calculate affiliate commission earnings"
+    },
+    {
+      name: "Newsletter Calculator",
+      href: "/calculators/newsletter",
+      description: "Estimate newsletter monetization income"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate earnings from selling digital products"
+    }
+  ],
   
   fields: [
     {

@@ -5,6 +5,25 @@ export const newsletterConfig: CalculatorConfig = {
   title: "Newsletter Income Calculator",
   description: "Estimate earnings from newsletter sponsorships, premium subscriptions, and affiliate revenue",
   headerImage: "/placeholder-newsletter.jpg",
+  slug: "newsletter",
+  
+  relatedCalculators: [
+    {
+      name: "Blogging Revenue Calculator",
+      href: "/calculators/blogging",
+      description: "Calculate blog ad and affiliate earnings"
+    },
+    {
+      name: "Affiliate Marketing Calculator",
+      href: "/calculators/affiliate",
+      description: "Estimate affiliate commission income"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate digital product sales revenue"
+    }
+  ],
   
   fields: [
     {

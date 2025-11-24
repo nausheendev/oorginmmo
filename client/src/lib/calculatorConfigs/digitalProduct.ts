@@ -5,6 +5,25 @@ export const digitalProductConfig: CalculatorConfig = {
   title: "Digital Product Profit Calculator",
   description: "Calculate potential revenue from selling ebooks, courses, templates, and digital downloads",
   headerImage: "/placeholder-digital.jpg",
+  slug: "digital-product",
+  
+  relatedCalculators: [
+    {
+      name: "Affiliate Marketing Calculator",
+      href: "/calculators/affiliate",
+      description: "Calculate affiliate commission earnings"
+    },
+    {
+      name: "Newsletter Calculator",
+      href: "/calculators/newsletter",
+      description: "Estimate newsletter monetization income"
+    },
+    {
+      name: "Blogging Revenue Calculator",
+      href: "/calculators/blogging",
+      description: "Calculate blog ad and affiliate revenue"
+    }
+  ],
   
   fields: [
     {

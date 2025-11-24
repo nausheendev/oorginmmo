@@ -5,6 +5,25 @@ export const dropservicingConfig: CalculatorConfig = {
   title: "DropServicing Calculator",
   description: "Calculate profit margins from reselling services with outsourced fulfillment",
   headerImage: "/placeholder-dropservice.jpg",
+  slug: "dropservicing",
+  
+  relatedCalculators: [
+    {
+      name: "Freelance Rate Calculator",
+      href: "/calculators/freelance",
+      description: "Calculate optimal freelance hourly rates"
+    },
+    {
+      name: "Dropshipping Calculator",
+      href: "/calculators/dropshipping",
+      description: "Estimate dropshipping store profits"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate digital product earnings"
+    }
+  ],
   
   fields: [
     {

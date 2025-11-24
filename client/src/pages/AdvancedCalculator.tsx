@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
+import { Link } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,7 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { AlertCircle, TrendingUp, Lightbulb, DollarSign, Globe, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, TrendingUp, Lightbulb, DollarSign, Globe, Sparkles, ArrowRight } from "lucide-react";
+import { 
+  generateCalculatorSchema, 
+  generateFAQSchema, 
+  generateBreadcrumbSchema 
+} from "@/lib/schema";
 import { 
   countryCPMData, 
   countries, 
@@ -28,10 +36,18 @@ export interface CalculatorConfig {
   title: string;
   description: string;
   headerImage: string;
+  slug: string;
   fields: CalculatorField[];
   calculate: (inputs: Record<string, any>) => CalculatorResult;
   faqs: FAQ[];
   seoSections?: SEOSection[];
+  relatedCalculators?: RelatedCalculator[];
+}
+
+export interface RelatedCalculator {
+  name: string;
+  href: string;
+  description: string;
 }
 
 export interface CalculatorField {
@@ -215,9 +231,51 @@ export default function AdvancedCalculator({ config }: { config: CalculatorConfi
     }
   };
 
+  // Generate schema markup
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: "Calculators", href: "/calculators" },
+    { label: config.title, href: `/calculators/${config.slug}` }
+  ];
+
+  const softwareSchema = generateCalculatorSchema(
+    config.title,
+    config.description,
+    `/calculators/${config.slug}`
+  );
+
+  const faqSchema = generateFAQSchema(
+    config.faqs.map(faq => ({ question: faq.question, answer: faq.answer }))
+  );
+
+  const breadcrumbSchema = generateBreadcrumbSchema(
+    breadcrumbItems.map(item => ({ name: item.label, url: item.href }))
+  );
+
   return (
     <div className="min-h-screen bg-background">
+      {/* Schema Markup */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+
       <Header />
+
+      {/* Breadcrumbs */}
+      <div className="bg-muted/30 border-b">
+        <div className="container mx-auto px-4 py-3">
+          <Breadcrumbs items={breadcrumbItems} />
+        </div>
+      </div>
 
       {/* Hero */}
       <div className="relative overflow-hidden h-64">
@@ -375,6 +433,38 @@ export default function AdvancedCalculator({ config }: { config: CalculatorConfi
             ))}
           </Accordion>
         </div>
+
+        {/* Related Calculators - Internal Linking */}
+        {config.relatedCalculators && config.relatedCalculators.length > 0 && (
+          <div className="max-w-4xl mx-auto mt-16">
+            <Card>
+              <CardHeader>
+                <CardTitle>Related Calculators</CardTitle>
+                <CardDescription>
+                  Explore other calculators to plan your online earning strategy
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid md:grid-cols-2 gap-4">
+                  {config.relatedCalculators.map((calc, idx) => (
+                    <Link key={idx} href={calc.href}>
+                      <div 
+                        className="p-4 rounded-lg border hover-elevate active-elevate-2 cursor-pointer transition-all"
+                        data-testid={`link-related-calc-${calc.name.toLowerCase().replace(/\s+/g, "-")}`}
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <h3 className="font-semibold">{calc.name}</h3>
+                          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <p className="text-sm text-muted-foreground">{calc.description}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
       </div>
 
       <Footer />

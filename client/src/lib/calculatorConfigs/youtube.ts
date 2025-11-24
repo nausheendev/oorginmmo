@@ -6,6 +6,25 @@ export const youtubeConfig: CalculatorConfig = {
   title: "YouTube Earnings Calculator",
   description: "Estimate your potential YouTube ad revenue with country-based CPM rates and expert insights",
   headerImage: "/placeholder-youtube.jpg",
+  slug: "youtube",
+  
+  relatedCalculators: [
+    {
+      name: "YouTube Shorts Calculator",
+      href: "/calculators/youtube-shorts",
+      description: "Calculate earnings from YouTube Shorts with creator bonuses"
+    },
+    {
+      name: "TikTok Money Calculator",
+      href: "/calculators/tiktok",
+      description: "Estimate TikTok Creator Fund and sponsorship income"
+    },
+    {
+      name: "Twitch Earnings Calculator",
+      href: "/calculators/twitch",
+      description: "Calculate streaming income from subs, bits, and donations"
+    }
+  ],
   
   fields: [
     {

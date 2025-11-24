@@ -6,6 +6,25 @@ export const tiktokConfig: CalculatorConfig = {
   title: "TikTok Money Calculator",
   description: "Calculate your potential TikTok Creator Fund and brand partnership earnings",
   headerImage: "/placeholder-tiktok.jpg",
+  slug: "tiktok",
+  
+  relatedCalculators: [
+    {
+      name: "YouTube Shorts Calculator",
+      href: "/calculators/youtube-shorts",
+      description: "Calculate YouTube Shorts ad revenue and bonuses"
+    },
+    {
+      name: "Instagram Money Calculator",
+      href: "/calculators/instagram",
+      description: "Estimate Instagram Reels and sponsored post income"
+    },
+    {
+      name: "YouTube Earnings Calculator",
+      href: "/calculators/youtube",
+      description: "Calculate long-form YouTube video revenue"
+    }
+  ],
   
   fields: [
     {

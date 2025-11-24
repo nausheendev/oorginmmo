@@ -6,6 +6,25 @@ export const twitchConfig: CalculatorConfig = {
   title: "Twitch Earnings Calculator",
   description: "Calculate your potential Twitch income from subscriptions, bits, ads, and donations",
   headerImage: "/placeholder-twitch.jpg",
+  slug: "twitch",
+  
+  relatedCalculators: [
+    {
+      name: "YouTube Earnings Calculator",
+      href: "/calculators/youtube",
+      description: "Calculate long-form YouTube video revenue"
+    },
+    {
+      name: "Newsletter Calculator",
+      href: "/calculators/newsletter",
+      description: "Estimate newsletter sponsorship income"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate digital product sales earnings"
+    }
+  ],
   
   fields: [
     {

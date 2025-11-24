@@ -6,6 +6,25 @@ export const instagramConfig: CalculatorConfig = {
   title: "Instagram Money Calculator",
   description: "Estimate your Instagram sponsored post and story earnings potential",
   headerImage: "/placeholder-instagram.jpg",
+  slug: "instagram",
+  
+  relatedCalculators: [
+    {
+      name: "TikTok Money Calculator",
+      href: "/calculators/tiktok",
+      description: "Calculate TikTok Creator Fund and brand deals"
+    },
+    {
+      name: "YouTube Shorts Calculator",
+      href: "/calculators/youtube-shorts",
+      description: "Estimate YouTube Shorts revenue and bonuses"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate earnings from selling digital products"
+    }
+  ],
   
   fields: [
     {

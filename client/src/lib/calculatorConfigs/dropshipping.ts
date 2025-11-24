@@ -5,6 +5,25 @@ export const dropshippingConfig: CalculatorConfig = {
   title: "Dropshipping Profit Calculator",
   description: "Estimate profit margins and monthly earnings for your dropshipping store",
   headerImage: "/placeholder-dropshipping.jpg",
+  slug: "dropshipping",
+  
+  relatedCalculators: [
+    {
+      name: "DropServicing Calculator",
+      href: "/calculators/dropservicing",
+      description: "Calculate service reselling profits"
+    },
+    {
+      name: "Affiliate Marketing Calculator",
+      href: "/calculators/affiliate",
+      description: "Estimate affiliate commission earnings"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Calculate digital product revenue"
+    }
+  ],
   
   fields: [
     {

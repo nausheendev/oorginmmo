@@ -8,6 +8,25 @@ export const freelanceConfig: CalculatorConfig = {
   title: "Freelance Rate Calculator",
   description: "Calculate your optimal hourly and project rates based on skill, experience, and market data",
   headerImage: "/placeholder-freelance.jpg",
+  slug: "freelance",
+  
+  relatedCalculators: [
+    {
+      name: "DropServicing Calculator",
+      href: "/calculators/dropservicing",
+      description: "Calculate profits from reselling outsourced services"
+    },
+    {
+      name: "Digital Product Calculator",
+      href: "/calculators/digital-product",
+      description: "Estimate earnings from digital product sales"
+    },
+    {
+      name: "Blogging Revenue Calculator",
+      href: "/calculators/blogging",
+      description: "Calculate blog monetization earnings"
+    }
+  ],
   
   fields: [
     {
