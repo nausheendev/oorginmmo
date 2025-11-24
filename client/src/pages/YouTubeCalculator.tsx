@@ -1,13 +1,6 @@
-import Calculator from "./Calculator";
-import youtubeImage from "@assets/generated_images/youtube_calculator_header_image.png";
+import AdvancedCalculator from "./AdvancedCalculator";
+import { youtubeConfig } from "@/lib/calculatorConfigs/youtube";
 
 export default function YouTubeCalculator() {
-  return (
-    <Calculator
-      type="youtube"
-      title="YouTube Earnings Calculator"
-      description="Estimate your potential ad revenue based on views and CPM"
-      headerImage={youtubeImage}
-    />
-  );
+  return <AdvancedCalculator config={youtubeConfig} />;
 }
