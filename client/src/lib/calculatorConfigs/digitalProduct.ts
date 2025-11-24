@@ -90,23 +90,29 @@ export const digitalProductConfig: CalculatorConfig = {
     // Calculate profit
     const monthly = netRevenue - inputs.monthlyCosts;
     
-    // Calculate margins
-    const profitMargin = (monthly / netRevenue) * 100;
+    // Calculate margins safely (guard against division by zero)
+    const profitMargin = netRevenue > 0 ? (monthly / netRevenue) * 100 : 0;
     
     // Lifetime value projections
     const ltv = inputs.productType === "membership" 
       ? inputs.price * 6 // Average 6 month retention
       : inputs.price;
     
+    // Format safe percentage
+    const formatSafePercent = (num: number) => {
+      if (!isFinite(num)) return "N/A";
+      return `${num.toFixed(1)}%`;
+    };
+    
     return {
       monthly,
       annual: monthly * 12,
       breakdown: [
-        { label: "Monthly Sales", value: Math.round(conversions) },
+        { label: "Monthly Sales", value: Math.round(conversions).toLocaleString() },
         { label: "Gross Revenue", value: `$${grossRevenue.toFixed(0)}` },
         { label: "After Refunds", value: `$${netRevenue.toFixed(0)}` },
         { label: "Monthly Costs", value: `$${inputs.monthlyCosts}` },
-        { label: "Profit Margin", value: `${profitMargin.toFixed(1)}%` },
+        { label: "Profit Margin", value: formatSafePercent(profitMargin) },
         { label: "Customer LTV", value: `$${ltv.toFixed(0)}` },
       ],
     };

@@ -88,13 +88,24 @@ export const dropservicingConfig: CalculatorConfig = {
     // Calculate profit
     const monthly = monthlyRevenue - totalCosts;
     
-    // Calculate margins
-    const profitMargin = (monthly / monthlyRevenue) * 100;
-    const markupRatio = inputs.avgProjectValue / inputs.outsourcingCost;
+    // Calculate margins safely (guard against division by zero)
+    const profitMargin = monthlyRevenue > 0 ? (monthly / monthlyRevenue) * 100 : 0;
+    const markupRatio = inputs.outsourcingCost > 0 ? inputs.avgProjectValue / inputs.outsourcingCost : 0;
     
     // Calculate hourly rate (your effective rate)
     const totalHours = inputs.monthlyClients * inputs.timePerClient;
     const effectiveHourlyRate = totalHours > 0 ? monthly / totalHours : 0;
+    
+    // Format safe values
+    const formatSafePercent = (num: number) => {
+      if (!isFinite(num)) return "N/A";
+      return `${num.toFixed(1)}%`;
+    };
+    
+    const formatSafeRatio = (num: number) => {
+      if (!isFinite(num)) return "N/A";
+      return `${num.toFixed(1)}x`;
+    };
     
     return {
       monthly,
@@ -103,8 +114,8 @@ export const dropservicingConfig: CalculatorConfig = {
         { label: "Monthly Revenue", value: `$${monthlyRevenue.toLocaleString()}` },
         { label: "Outsourcing Costs", value: `$${outsourcingCosts.toLocaleString()}` },
         { label: "Operating Costs", value: `$${inputs.operatingCosts}` },
-        { label: "Profit Margin", value: `${profitMargin.toFixed(1)}%` },
-        { label: "Markup Ratio", value: `${markupRatio.toFixed(1)}x` },
+        { label: "Profit Margin", value: formatSafePercent(profitMargin) },
+        { label: "Markup Ratio", value: formatSafeRatio(markupRatio) },
         { label: "Your Effective Rate", value: `$${effectiveHourlyRate.toFixed(0)}/hr` },
       ],
     };

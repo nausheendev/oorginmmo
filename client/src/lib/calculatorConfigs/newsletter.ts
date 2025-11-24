@@ -116,7 +116,7 @@ export const newsletterConfig: CalculatorConfig = {
         { label: "Sponsorship Revenue", value: `$${sponsorshipRevenue.toFixed(0)}` },
         { label: "Premium Subscriptions", value: `$${premiumRevenue.toFixed(0)}` },
         { label: "Affiliate Revenue", value: `$${affiliateRevenue.toFixed(0)}` },
-        { label: "Premium Subscribers", value: Math.round(premiumSubscribers) },
+        { label: "Premium Subscribers", value: Math.round(premiumSubscribers).toLocaleString() },
         { label: "Effective RPM", value: `$${rpm.toFixed(2)}` },
         { label: "Open Rate", value: `${inputs.openRate}%` },
       ],

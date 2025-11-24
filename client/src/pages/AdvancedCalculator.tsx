@@ -104,7 +104,27 @@ export default function AdvancedCalculator({ config }: { config: CalculatorConfi
   }, [inputs, config]);
 
   const handleInputChange = (fieldId: string, value: any) => {
-    setInputs(prev => ({ ...prev, [fieldId]: value }));
+    // Reset manual override flags when country changes (allows auto-detection to work again)
+    // Only for calculators that use country-based CPM/RPM auto-detection
+    if (fieldId === "country") {
+      const updates: Record<string, any> = { [fieldId]: value };
+      
+      // Only reset flags for calculator types that use auto-detection
+      if (["youtube", "blogging", "tiktok", "twitch"].includes(config.type)) {
+        updates.manualCPM = false;
+        updates.manualRPM = false;
+      }
+      
+      setInputs(prev => ({ ...prev, ...updates }));
+    }
+    // Set manual override flags when user edits CPM/RPM fields
+    else if (fieldId === "cpm") {
+      setInputs(prev => ({ ...prev, [fieldId]: value, manualCPM: true }));
+    } else if (fieldId === "rpm") {
+      setInputs(prev => ({ ...prev, [fieldId]: value, manualRPM: true }));
+    } else {
+      setInputs(prev => ({ ...prev, [fieldId]: value }));
+    }
   };
 
   const renderField = (field: CalculatorField) => {
