@@ -29,7 +29,10 @@ import {
   Sparkles,
   User,
   Heart,
-  Clock
+  Clock,
+  Video,
+  Music,
+  Calculator
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -726,6 +729,71 @@ export default function Home() {
               </Card>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Calculator Showcase */}
+      <section className="container mx-auto px-4 py-12 md:py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">
+            Free Income Calculators
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Estimate your earning potential with our advanced calculators
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-8">
+          {[
+            {
+              icon: Video,
+              name: "YouTube Earnings",
+              description: "Calculate YouTube ad revenue with country-based CPM rates and AI-powered insights",
+              href: "/calculators/youtube",
+            },
+            {
+              icon: TrendingUp,
+              name: "Affiliate Marketing",
+              description: "Estimate affiliate commissions with conversion optimization strategies",
+              href: "/calculators/affiliate",
+            },
+            {
+              icon: Music,
+              name: "TikTok Money",
+              description: "Calculate TikTok Creator Fund and brand partnership earnings",
+              href: "/calculators/tiktok",
+            },
+          ].map((calc) => {
+            const Icon = calc.icon;
+            return (
+              <Link key={calc.href} href={calc.href}>
+                <Card className="hover-elevate active-elevate-2 h-full cursor-pointer transition-all duration-300" data-testid={`card-featured-calculator-${calc.name.toLowerCase().replace(/\s+/g, "-")}`}>
+                  <CardHeader>
+                    <div className="bg-primary/10 w-12 h-12 rounded-md flex items-center justify-center mb-3">
+                      <Icon className="h-6 w-6 text-primary" />
+                    </div>
+                    <CardTitle className="text-xl">{calc.name}</CardTitle>
+                    <CardDescription>{calc.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button variant="ghost" className="gap-2 w-full" data-testid={`button-calc-${calc.name.toLowerCase().replace(/\s+/g, "-")}`}>
+                      Try Calculator
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </CardContent>
+                </Card>
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="text-center">
+          <Link href="/calculators">
+            <Button size="lg" data-testid="button-view-all-calculators">
+              <Calculator className="h-5 w-5 mr-2" />
+              View All 12 Calculators
+            </Button>
+          </Link>
         </div>
       </section>
 
