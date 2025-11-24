@@ -19,7 +19,7 @@ export async function sendEmail(
   to: string,
   variables: EmailVariables
 ): Promise<void> {
-  const transporter = nodemailer.createTransporter({
+  const transporter = nodemailer.createTransport({
     host: settings.smtpHost,
     port: settings.smtpPort,
     secure: settings.smtpPort === 465,
@@ -50,7 +50,7 @@ export async function sendOTPEmail(
   otp: string,
   name?: string
 ): Promise<void> {
-  const transporter = nodemailer.createTransporter({
+  const transporter = nodemailer.createTransport({
     host: settings.smtpHost,
     port: settings.smtpPort,
     secure: settings.smtpPort === 465,

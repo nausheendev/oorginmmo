@@ -204,7 +204,7 @@ export class DatabaseStorage implements IStorage {
   async createListing(insertListing: InsertListing): Promise<Listing> {
     const [listing] = await db
       .insert(listings)
-      .values(insertListing)
+      .values([insertListing])
       .returning();
     return listing;
   }
@@ -356,7 +356,7 @@ export class DatabaseStorage implements IStorage {
     const [otp] = await db
       .select()
       .from(otpVerifications)
-      .where(and(eq(otpVerifications.email, email), eq(otpVerifications.type, type)))
+      .where(and(eq(otpVerifications.email, email), eq(otpVerifications.type, type as any)))
       .orderBy(sql`${otpVerifications.createdAt} DESC`)
       .limit(1);
     return otp || undefined;
