@@ -1,7 +1,10 @@
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { injectSchema } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -59,9 +62,96 @@ export default function ListingDetail({ type }: ListingDetailProps) {
     );
   }
 
+  // Inject schema markup
+  useEffect(() => {
+    if (!listing) return;
+
+    const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";
+    const directoryPath = `/${type}s`;
+
+    const breadcrumbSchema = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": window.location.origin
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": directoryTitle,
+          "item": window.location.origin + directoryPath
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": listing.name,
+          "item": window.location.href
+        }
+      ]
+    };
+
+    let itemSchema: any = {};
+    
+    if (type === "tool" || type === "service") {
+      itemSchema = {
+        "@context": "https://schema.org",
+        "@type": type === "tool" ? "SoftwareApplication" : "Service",
+        "name": listing.name,
+        "description": listing.shortDescription || listing.longDescription,
+        "url": window.location.href,
+        ...(listing.logoUrl && { "image": listing.logoUrl }),
+        ...(listing.websiteUrl && { "sameAs": listing.websiteUrl }),
+        ...(listing.publicPrice && {
+          "offers": {
+            "@type": "Offer",
+            "price": listing.publicPrice,
+            "priceCurrency": "USD"
+          }
+        })
+      };
+    } else if (type === "mentor") {
+      itemSchema = {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": listing.name,
+        "description": listing.shortDescription || listing.longDescription,
+        "url": window.location.href,
+        ...(listing.logoUrl && { "image": listing.logoUrl }),
+        ...(listing.websiteUrl && { "sameAs": listing.websiteUrl })
+      };
+    }
+
+    const cleanupBreadcrumb = injectSchema(breadcrumbSchema, "listing-detail-breadcrumb");
+    const cleanupItem = injectSchema(itemSchema, "listing-detail-item");
+
+    return () => {
+      cleanupBreadcrumb();
+      cleanupItem();
+    };
+  }, [listing, type]);
+
+  const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";
+  const directoryPath = `/${type}s`;
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: directoryTitle, href: directoryPath },
+    { label: listing.name }
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
+
+      <div className="border-b">
+        <div className="container mx-auto px-4 py-3">
+          <Breadcrumbs items={breadcrumbItems} />
+        </div>
+      </div>
 
       {/* Hero Section */}
       <div className="border-b bg-card">

@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { injectSchema } from "@/lib/schema";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -142,9 +144,58 @@ export default function Directory({ type, title, description }: DirectoryProps) 
     </div>
   );
 
+  // Inject schema markup for breadcrumbs and directory
+  useEffect(() => {
+    const breadcrumbSchema = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": window.location.origin
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": title,
+          "item": window.location.href
+        }
+      ]
+    };
+
+    const webPageSchema = {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": title,
+      "description": description,
+      "url": window.location.href
+    };
+
+    const cleanupBreadcrumb = injectSchema(breadcrumbSchema, "directory-breadcrumb");
+    const cleanupWebPage = injectSchema(webPageSchema, "directory-page");
+
+    return () => {
+      cleanupBreadcrumb();
+      cleanupWebPage();
+    };
+  }, [title, description]);
+
+  const breadcrumbItems = [
+    { label: "Home", href: "/" },
+    { label: title }
+  ];
+
   return (
     <div className="min-h-screen bg-background">
       <Header />
+
+      <div className="border-b">
+        <div className="container mx-auto px-4 py-3">
+          <Breadcrumbs items={breadcrumbItems} />
+        </div>
+      </div>
 
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8">
