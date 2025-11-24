@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,14 +29,29 @@ export default function EmailSettingsTab() {
   const activeSetting = settings?.find(s => s.isActive) || settings?.[0];
   
   const [formData, setFormData] = useState<Partial<EmailSettings>>({
-    fromName: activeSetting?.fromName || "",
-    fromEmail: activeSetting?.fromEmail || "",
-    smtpHost: activeSetting?.smtpHost || "",
-    smtpPort: activeSetting?.smtpPort || 587,
-    smtpUsername: activeSetting?.smtpUsername || "",
+    fromName: "",
+    fromEmail: "",
+    smtpHost: "",
+    smtpPort: 587,
+    smtpUsername: "",
     smtpPassword: "",
-    isActive: activeSetting?.isActive || false,
+    isActive: false,
   });
+
+  // Hydrate form when settings load
+  useEffect(() => {
+    if (activeSetting) {
+      setFormData({
+        fromName: activeSetting.fromName,
+        fromEmail: activeSetting.fromEmail,
+        smtpHost: activeSetting.smtpHost,
+        smtpPort: activeSetting.smtpPort,
+        smtpUsername: activeSetting.smtpUsername,
+        smtpPassword: "", // Never pre-fill password
+        isActive: activeSetting.isActive,
+      });
+    }
+  }, [activeSetting]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: Partial<EmailSettings>) => {
@@ -66,7 +81,14 @@ export default function EmailSettingsTab() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateMutation.mutate(formData);
+    
+    // Remove empty password to avoid overwriting stored password
+    const payload = { ...formData };
+    if (!payload.smtpPassword || payload.smtpPassword.trim() === "") {
+      delete payload.smtpPassword;
+    }
+    
+    updateMutation.mutate(payload);
   };
 
   if (isLoading) {

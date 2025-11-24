@@ -41,7 +41,7 @@ export default function Dashboard() {
   }, [setLocation]);
 
   const { data: listings, isLoading } = useQuery<Listing[]>({
-    queryKey: ["/api/user/listings", user?.id],
+    queryKey: [`/api/user/listings?userId=${user?.id}`],
     enabled: !!user?.id,
   });
 
