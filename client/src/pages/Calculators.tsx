@@ -14,6 +14,7 @@ import {
   Smartphone, 
   Package, 
   RefreshCw,
+  PlaySquare,
   LucideIcon
 } from "lucide-react";
 
@@ -29,6 +30,12 @@ export default function Calculators() {
       description: "Estimate YouTube ad revenue with country-based CPM and AI insights",
       Icon: Video,
       href: "/calculators/youtube",
+    },
+    {
+      name: "YouTube Shorts",
+      description: "Calculate YouTube Shorts revenue from ads and creator bonuses",
+      Icon: PlaySquare,
+      href: "/calculators/youtube-shorts",
     },
     {
       name: "TikTok Money",

@@ -24,9 +24,14 @@ import FreelanceCalculator from "@/pages/FreelanceCalculator";
 import DigitalProductCalculator from "@/pages/DigitalProductCalculator";
 import NewsletterCalculator from "@/pages/NewsletterCalculator";
 import DropServicingCalculator from "@/pages/DropServicingCalculator";
+import YouTubeShortsCalculator from "@/pages/YouTubeShortsCalculator";
 import Premium from "@/pages/Premium";
 import Auth from "@/pages/Auth";
 import Submit from "@/pages/Submit";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import TermsOfService from "@/pages/TermsOfService";
+import AboutUs from "@/pages/AboutUs";
+import Contact from "@/pages/Contact";
 
 function Router() {
   return (
@@ -49,6 +54,7 @@ function Router() {
       {/* Calculators */}
       <Route path="/calculators" component={Calculators} />
       <Route path="/calculators/youtube" component={YouTubeCalculator} />
+      <Route path="/calculators/youtube-shorts" component={YouTubeShortsCalculator} />
       <Route path="/calculators/affiliate" component={AffiliateCalculator} />
       <Route path="/calculators/dropshipping" component={DropshippingCalculator} />
       <Route path="/calculators/blogging" component={BloggingCalculator} />
@@ -59,6 +65,12 @@ function Router() {
       <Route path="/calculators/digital-product" component={DigitalProductCalculator} />
       <Route path="/calculators/newsletter" component={NewsletterCalculator} />
       <Route path="/calculators/dropservicing" component={DropServicingCalculator} />
+      
+      {/* Legal Pages */}
+      <Route path="/privacy" component={PrivacyPolicy} />
+      <Route path="/terms" component={TermsOfService} />
+      <Route path="/about" component={AboutUs} />
+      <Route path="/contact" component={Contact} />
       
       {/* Other Pages */}
       <Route path="/premium" component={Premium} />
