@@ -147,6 +147,19 @@ export const newsletters = pgTable("newsletters", {
   emailIdx: index("newsletters_email_idx").on(table.email),
 }));
 
+// Calculator feedback
+export const calculatorFeedback = pgTable("calculator_feedback", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  calculatorType: text("calculator_type").notNull(),
+  feedbackType: text("feedback_type").notNull(), // "thumbs_up" or "thumbs_down"
+  comment: text("comment"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  calculatorTypeIdx: index("calc_feedback_type_idx").on(table.calculatorType),
+  createdAtIdx: index("calc_feedback_created_idx").on(table.createdAt),
+}));
+
 // Admin settings
 export const settings = pgTable("settings", {
   id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
@@ -246,6 +259,15 @@ export const insertSettingSchema = createInsertSchema(settings).omit({
   updatedAt: true,
 });
 
+export const insertCalculatorFeedbackSchema = createInsertSchema(calculatorFeedback).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  calculatorType: z.string().min(1),
+  feedbackType: z.enum(["thumbs_up", "thumbs_down"]),
+  comment: z.string().optional(),
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -270,3 +292,6 @@ export type InsertNewsletter = z.infer<typeof insertNewsletterSchema>;
 
 export type Setting = typeof settings.$inferSelect;
 export type InsertSetting = z.infer<typeof insertSettingSchema>;
+
+export type CalculatorFeedback = typeof calculatorFeedback.$inferSelect;
+export type InsertCalculatorFeedback = z.infer<typeof insertCalculatorFeedbackSchema>;

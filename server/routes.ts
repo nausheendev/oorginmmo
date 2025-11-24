@@ -376,6 +376,33 @@ Respond with JSON in this exact format:
     }
   });
 
+  // Calculator feedback routes
+  app.post("/api/calculator-feedback", async (req, res) => {
+    try {
+      const userAgent = req.get('user-agent') || undefined;
+
+      // Validate request body with Zod schema
+      const { insertCalculatorFeedbackSchema } = await import("@shared/schema");
+      const validationResult = insertCalculatorFeedbackSchema.safeParse({
+        ...req.body,
+        userAgent,
+      });
+
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Invalid feedback data", 
+          details: validationResult.error.errors 
+        });
+      }
+
+      const feedback = await storage.createCalculatorFeedback(validationResult.data);
+
+      res.json({ success: true, feedback });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Admin routes
   app.get("/api/admin/listings/pending", async (req, res) => {
     try {

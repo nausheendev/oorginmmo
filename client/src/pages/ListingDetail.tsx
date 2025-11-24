@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ExternalLink, Star, Crown, Check, X } from "lucide-react";
+import { ExternalLink, Star, Crown, Check, X, Lightbulb } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import {
   Accordion,
@@ -203,15 +203,10 @@ export default function ListingDetail({ type }: ListingDetailProps) {
             )}
 
             <div className="flex-1">
-              <div className="flex flex-wrap gap-2 mb-3">
+              <div className="flex items-center gap-3 mb-3">
                 <Badge variant="secondary" data-testid="badge-listing-type">
                   {type.charAt(0).toUpperCase() + type.slice(1)}
                 </Badge>
-                {listing.category && (
-                  <Badge variant="outline" data-testid="badge-listing-category">
-                    {listing.category}
-                  </Badge>
-                )}
               </div>
 
               <h1 className="text-3xl md:text-4xl font-bold mb-3" data-testid="text-listing-name">
@@ -222,7 +217,7 @@ export default function ListingDetail({ type }: ListingDetailProps) {
                 {listing.shortDescription}
               </p>
 
-              <div className="flex items-center gap-4 mb-4">
+              <div className="flex items-center gap-4">
                 <div className="flex items-center gap-1">
                   {[...Array(5)].map((_, i) => (
                     <Star
@@ -234,14 +229,6 @@ export default function ListingDetail({ type }: ListingDetailProps) {
                     ({listing.totalReviews || 0} reviews)
                   </span>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {listing.tags?.map((tag: string, idx: number) => (
-                  <Badge key={idx} variant="outline" data-testid={`badge-tag-${idx}`}>
-                    {tag}
-                  </Badge>
-                ))}
               </div>
             </div>
           </div>
@@ -292,6 +279,102 @@ export default function ListingDetail({ type }: ListingDetailProps) {
                     <p className="text-muted-foreground whitespace-pre-wrap">{listing.longDescription}</p>
                   </div>
                 </div>
+
+                {/* Type-Specific Eye-Catching Sections */}
+                {type === "tool" && (
+                  <div className="space-y-6">
+                    <Card className="border-primary/20 bg-primary/5">
+                      <CardHeader>
+                        <CardTitle className="text-xl">Why This Tool Stands Out</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">
+                          {listing.howItHelps || `${listing.name} helps you streamline your online earning journey with powerful features and seamless integration.`}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {listing.features && listing.features.length > 3 && (
+                      <div>
+                        <h3 className="text-xl font-bold mb-4">Top Features at a Glance</h3>
+                        <div className="grid md:grid-cols-2 gap-3">
+                          {listing.features.slice(0, 6).map((feature: string, idx: number) => (
+                            <div key={idx} className="flex items-start gap-2 p-3 rounded-lg border bg-card">
+                              <Check className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                              <span className="text-sm">{feature}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {type === "service" && (
+                  <div className="space-y-6">
+                    <Card className="border-primary/20 bg-primary/5">
+                      <CardHeader>
+                        <CardTitle className="text-xl">Service Excellence</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">
+                          {listing.howItHelps || `Professional ${listing.name} services designed to accelerate your online business growth and maximize your earning potential.`}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    <div>
+                      <h3 className="text-xl font-bold mb-4">What You Get</h3>
+                      <div className="space-y-3">
+                        {listing.features && listing.features.length > 0 ? (
+                          listing.features.map((feature: string, idx: number) => (
+                            <div key={idx} className="flex items-start gap-3 p-4 rounded-lg border bg-card">
+                              <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <span className="text-sm font-bold text-primary">{idx + 1}</span>
+                              </div>
+                              <span className="text-sm">{feature}</span>
+                            </div>
+                          ))
+                        ) : (
+                          <p className="text-sm text-muted-foreground">Contact for detailed service breakdown</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {type === "mentor" && (
+                  <div className="space-y-6">
+                    <Card className="border-primary/20 bg-primary/5">
+                      <CardHeader>
+                        <CardTitle className="text-xl">Mentorship That Transforms</CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <p className="text-muted-foreground">
+                          {listing.howItHelps || `Learn directly from ${listing.name} to fast-track your online earning success with personalized guidance and proven strategies.`}
+                        </p>
+                      </CardContent>
+                    </Card>
+
+                    {listing.features && listing.features.length > 0 && (
+                      <div>
+                        <h3 className="text-xl font-bold mb-4">What You'll Learn</h3>
+                        <div className="space-y-3">
+                          {listing.features.map((feature: string, idx: number) => (
+                            <div key={idx} className="flex items-start gap-3 p-4 rounded-lg border bg-card hover-elevate">
+                              <div className="flex-shrink-0 w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 to-primary/10 flex items-center justify-center">
+                                <Lightbulb className="h-5 w-5 text-primary" />
+                              </div>
+                              <div className="flex-1">
+                                <span className="text-sm font-medium">{feature}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {listing.howItHelps && (
                   <div>

@@ -8,6 +8,7 @@ import {
   blueprints,
   newsletters,
   settings,
+  calculatorFeedback,
   type User,
   type InsertUser,
   type Listing,
@@ -22,6 +23,8 @@ import {
   type InsertNewsletter,
   type Setting,
   type InsertSetting,
+  type CalculatorFeedback,
+  type InsertCalculatorFeedback,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, like, inArray, sql } from "drizzle-orm";
@@ -68,6 +71,9 @@ export interface IStorage {
   // Settings
   getSetting(key: string): Promise<Setting | undefined>;
   updateSetting(key: string, value: string): Promise<Setting>;
+
+  // Calculator Feedback
+  createCalculatorFeedback(feedback: InsertCalculatorFeedback): Promise<CalculatorFeedback>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -275,6 +281,18 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  // Calculator Feedback
+  async createCalculatorFeedback(insertFeedback: InsertCalculatorFeedback): Promise<CalculatorFeedback> {
+    const [feedback] = await db
+      .insert(calculatorFeedback)
+      .values({
+        ...insertFeedback,
+        userAgent: insertFeedback.userAgent,
+      })
+      .returning();
+    return feedback;
   }
 }
 
