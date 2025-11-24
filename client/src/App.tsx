@@ -17,6 +17,13 @@ import YouTubeCalculator from "@/pages/YouTubeCalculator";
 import AffiliateCalculator from "@/pages/AffiliateCalculator";
 import DropshippingCalculator from "@/pages/DropshippingCalculator";
 import BloggingCalculator from "@/pages/BloggingCalculator";
+import TikTokCalculator from "@/pages/TikTokCalculator";
+import InstagramCalculator from "@/pages/InstagramCalculator";
+import TwitchCalculator from "@/pages/TwitchCalculator";
+import FreelanceCalculator from "@/pages/FreelanceCalculator";
+import DigitalProductCalculator from "@/pages/DigitalProductCalculator";
+import NewsletterCalculator from "@/pages/NewsletterCalculator";
+import DropServicingCalculator from "@/pages/DropServicingCalculator";
 import Premium from "@/pages/Premium";
 import Auth from "@/pages/Auth";
 import Submit from "@/pages/Submit";
@@ -45,6 +52,13 @@ function Router() {
       <Route path="/calculators/affiliate" component={AffiliateCalculator} />
       <Route path="/calculators/dropshipping" component={DropshippingCalculator} />
       <Route path="/calculators/blogging" component={BloggingCalculator} />
+      <Route path="/calculators/tiktok" component={TikTokCalculator} />
+      <Route path="/calculators/instagram" component={InstagramCalculator} />
+      <Route path="/calculators/twitch" component={TwitchCalculator} />
+      <Route path="/calculators/freelance" component={FreelanceCalculator} />
+      <Route path="/calculators/digital-product" component={DigitalProductCalculator} />
+      <Route path="/calculators/newsletter" component={NewsletterCalculator} />
+      <Route path="/calculators/dropservicing" component={DropServicingCalculator} />
       
       {/* Other Pages */}
       <Route path="/premium" component={Premium} />
