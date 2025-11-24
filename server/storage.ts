@@ -58,6 +58,7 @@ export interface IStorage {
     search?: string;
     categories?: string[];
     countries?: string[];
+    submittedBy?: string;
   }): Promise<Listing[]>;
   getListing(id: string): Promise<Listing | undefined>;
   getListingBySlug(slug: string): Promise<Listing | undefined>;
@@ -160,6 +161,7 @@ export class DatabaseStorage implements IStorage {
     search?: string;
     categories?: string[];
     countries?: string[];
+    submittedBy?: string;
   }): Promise<Listing[]> {
     let query = db.select().from(listings);
     const conditions = [];
@@ -170,9 +172,13 @@ export class DatabaseStorage implements IStorage {
 
     if (filters?.status) {
       conditions.push(eq(listings.status, filters.status as any));
-    } else {
-      // Default to approved listings only
+    } else if (!filters?.submittedBy) {
+      // Default to approved listings only (unless filtering by user)
       conditions.push(eq(listings.status, 'approved'));
+    }
+
+    if (filters?.submittedBy) {
+      conditions.push(eq(listings.submittedBy, filters.submittedBy));
     }
 
     if (filters?.search) {
@@ -204,7 +210,7 @@ export class DatabaseStorage implements IStorage {
   async createListing(insertListing: InsertListing): Promise<Listing> {
     const [listing] = await db
       .insert(listings)
-      .values([insertListing])
+      .values(insertListing as any)
       .returning();
     return listing;
   }

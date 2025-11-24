@@ -3,6 +3,9 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import OpenAI from "openai";
 import { randomBytes } from "crypto";
+import { hashPassword, verifyPassword } from "./utils/auth";
+import { generateOTP, getOTPExpiry } from "./utils/otp";
+import { sendOTPEmail } from "./utils/email";
 
 // using the javascript_openai blueprint
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
@@ -18,10 +21,14 @@ function slugify(text: string): string {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication routes
-  app.post("/api/auth/register", async (req, res) => {
+  // Authentication routes - SECURE with password hashing and OTP
+  app.post("/api/auth/signup", async (req, res) => {
     try {
       const { email, password, name } = req.body;
+
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password are required" });
+      }
 
       // Check if user exists
       const existing = await storage.getUserByEmail(email);
@@ -29,16 +36,116 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Email already in use" });
       }
 
-      // Create user with verification token
-      const verificationToken = randomBytes(32).toString('hex');
+      // Hash password securely
+      const hashedPassword = await hashPassword(password);
+
+      // Create user (NOT verified yet)
       const user = await storage.createUser({
         email,
-        password, // In production, hash this!
+        password: hashedPassword,
         name,
-        verificationToken,
+        emailVerified: false,
       });
 
-      res.json({ success: true, userId: user.id });
+      // Generate and send OTP
+      const otp = generateOTP();
+      const expiresAt = getOTPExpiry();
+
+      await storage.createOTP({
+        email,
+        otp,
+        type: "email_verification",
+        expiresAt,
+        verified: false,
+      });
+
+      // Send OTP email (if email settings exist)
+      try {
+        const emailSettings = await storage.getActiveEmailSettings();
+        if (emailSettings) {
+          await sendOTPEmail(emailSettings, email, otp, name);
+        }
+      } catch (emailError) {
+        console.error("Failed to send OTP email:", emailError);
+        // Continue anyway - admin can verify manually
+      }
+
+      res.json({ 
+        success: true, 
+        userId: user.id,
+        message: "Please verify your email with the OTP sent to your inbox" 
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/auth/verify-otp", async (req, res) => {
+    try {
+      const { email, otp } = req.body;
+
+      if (!email || !otp) {
+        return res.status(400).json({ error: "Email and OTP are required" });
+      }
+
+      const isValid = await storage.verifyOTP(email, otp, "email_verification");
+      
+      if (!isValid) {
+        return res.status(400).json({ error: "Invalid or expired OTP" });
+      }
+
+      // Mark user as verified
+      const user = await storage.getUserByEmail(email);
+      if (user) {
+        await storage.updateUser(user.id, { emailVerified: true });
+      }
+
+      res.json({ success: true, message: "Email verified successfully" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/auth/resend-otp", async (req, res) => {
+    try {
+      const { email } = req.body;
+
+      if (!email) {
+        return res.status(400).json({ error: "Email is required" });
+      }
+
+      const user = await storage.getUserByEmail(email);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      if (user.emailVerified) {
+        return res.status(400).json({ error: "Email already verified" });
+      }
+
+      // Generate new OTP
+      const otp = generateOTP();
+      const expiresAt = getOTPExpiry();
+
+      await storage.createOTP({
+        email,
+        otp,
+        type: "email_verification",
+        expiresAt,
+        verified: false,
+      });
+
+      // Send OTP email
+      try {
+        const emailSettings = await storage.getActiveEmailSettings();
+        if (emailSettings) {
+          await sendOTPEmail(emailSettings, email, otp, user.name);
+        }
+      } catch (emailError) {
+        console.error("Failed to send OTP email:", emailError);
+      }
+
+      res.json({ success: true, message: "New OTP sent to your email" });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -48,12 +155,227 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { email, password } = req.body;
 
+      if (!email || !password) {
+        return res.status(400).json({ error: "Email and password are required" });
+      }
+
       const user = await storage.getUserByEmail(email);
-      if (!user || user.password !== password) {
+      if (!user || !user.password) {
         return res.status(401).json({ error: "Invalid credentials" });
       }
 
-      res.json({ success: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+      // Verify password securely
+      const isValidPassword = await verifyPassword(password, user.password);
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+
+      if (!user.emailVerified) {
+        return res.status(403).json({ 
+          error: "Email not verified", 
+          requiresVerification: true 
+        });
+      }
+
+      res.json({ 
+        success: true, 
+        user: { 
+          id: user.id, 
+          email: user.email, 
+          name: user.name, 
+          role: user.role,
+          isPremium: user.isPremium,
+          emailVerified: user.emailVerified,
+          whatsAppVerified: user.whatsAppVerified
+        } 
+      });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // User Dashboard routes
+  app.get("/api/user/listings", async (req, res) => {
+    try {
+      const { userId } = req.query;
+      if (!userId) {
+        return res.status(400).json({ error: "User ID is required" });
+      }
+
+      const listings = await storage.getListings({ submittedBy: userId as string });
+      res.json(listings);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin routes - Email Settings
+  app.get("/api/admin/email-settings", async (req, res) => {
+    try {
+      const settings = await storage.getEmailSettings();
+      res.json(settings);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/email-settings", async (req, res) => {
+    try {
+      const settings = await storage.createEmailSettings(req.body);
+      res.json(settings);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/email-settings/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const settings = await storage.updateEmailSettings(id, req.body);
+      res.json(settings);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin routes - Email Templates
+  app.get("/api/admin/email-templates", async (req, res) => {
+    try {
+      const templates = await storage.getEmailTemplates();
+      res.json(templates);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/email-templates", async (req, res) => {
+    try {
+      const template = await storage.createEmailTemplate(req.body);
+      res.json(template);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/email-templates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const template = await storage.updateEmailTemplate(id, req.body);
+      res.json(template);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/admin/email-templates/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteEmailTemplate(id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin routes - Roles
+  app.get("/api/admin/roles", async (req, res) => {
+    try {
+      const roles = await storage.getRoles();
+      res.json(roles);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/roles", async (req, res) => {
+    try {
+      const role = await storage.createRole(req.body);
+      res.json(role);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/roles/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const role = await storage.updateRole(id, req.body);
+      res.json(role);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/admin/roles/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteRole(id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin routes - Staff
+  app.get("/api/admin/staff", async (req, res) => {
+    try {
+      const staff = await storage.getStaff();
+      res.json(staff);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/staff", async (req, res) => {
+    try {
+      const staffMember = await storage.createStaff(req.body);
+      res.json(staffMember);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.patch("/api/admin/staff/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const staffMember = await storage.updateStaff(id, req.body);
+      res.json(staffMember);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.delete("/api/admin/staff/:id", async (req, res) => {
+    try {
+      const { id} = req.params;
+      await storage.deleteStaff(id);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin routes - Settings
+  app.get("/api/admin/settings", async (req, res) => {
+    try {
+      const { key } = req.query;
+      if (key) {
+        const setting = await storage.getSetting(key as string);
+        res.json(setting);
+      } else {
+        // Return all settings - would need to implement getAllSettings in storage
+        res.json({});
+      }
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post("/api/admin/settings", async (req, res) => {
+    try {
+      const { key, value } = req.body;
+      const setting = await storage.updateSetting(key, value);
+      res.json(setting);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
