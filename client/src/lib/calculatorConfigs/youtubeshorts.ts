@@ -46,17 +46,6 @@ export const youtubeShortsConfig: CalculatorConfig = {
       helpText: "Total Shorts views per month across your channel",
     },
     {
-      id: "cpm",
-      label: "CPM (Auto-detected)",
-      type: "number",
-      min: 0.02,
-      max: 0.15,
-      step: 0.01,
-      defaultValue: 0.05,
-      suffix: "$",
-      helpText: "Shorts CPM is lower than regular videos - auto-set by country",
-    },
-    {
       id: "engagementRate",
       label: "Engagement Rate",
       type: "slider",
@@ -80,8 +69,13 @@ export const youtubeShortsConfig: CalculatorConfig = {
   ],
 
   calculate: (inputs) => {
+    const country = inputs.country as string || "United States";
     const monthlyViews = Number(inputs.monthlyViews) || 0;
-    const cpm = Number(inputs.cpm) || 0.05;
+    
+    // Always use country-based CPM from dataset (ignore manual input)
+    const countryData = countryCPMData[country as keyof typeof countryCPMData];
+    const cpm = countryData?.youtubeshorts || 0.05;
+    
     const engagementRate = Number(inputs.engagementRate) || 5;
     const subscriberGrowth = Number(inputs.subscriberGrowth) || 0;
     

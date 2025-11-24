@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import type { Listing } from "@shared/schema";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ListingCard from "@/components/ListingCard";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { injectSchema } from "@/lib/schema";
+import { injectSchema, generateBreadcrumbSchema, combineSchemas } from "@/lib/schema";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -43,11 +44,11 @@ export default function Directory({ type, title, description }: DirectoryProps) 
   const queryString = queryParams.toString();
   const apiUrl = `/api/${type}s${queryString ? `?${queryString}` : ''}`;
 
-  const { data: listings, isLoading } = useQuery({
+  const { data: listings = [], isLoading } = useQuery<Listing[]>({
     queryKey: [apiUrl],
   });
 
-  const { data: categories } = useQuery({
+  const { data: categories = [] } = useQuery<string[]>({
     queryKey: [`/api/categories/${type}`],
   });
 
@@ -146,41 +147,24 @@ export default function Directory({ type, title, description }: DirectoryProps) 
 
   // Inject schema markup for breadcrumbs and directory
   useEffect(() => {
-    const breadcrumbSchema = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": window.location.origin
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": title,
-          "item": window.location.href
-        }
-      ]
-    };
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: title, url: `/${type}s` }
+    ]);
 
     const webPageSchema = {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": title,
       "description": description,
-      "url": window.location.href
+      "url": `/${type}s`
     };
 
-    const cleanupBreadcrumb = injectSchema(breadcrumbSchema, "directory-breadcrumb");
-    const cleanupWebPage = injectSchema(webPageSchema, "directory-page");
+    const combined = combineSchemas([breadcrumbSchema, webPageSchema]);
+    const cleanup = injectSchema(combined, "directory-schemas");
 
-    return () => {
-      cleanupBreadcrumb();
-      cleanupWebPage();
-    };
-  }, [title, description]);
+    return cleanup;
+  }, [title, description, type]);
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },

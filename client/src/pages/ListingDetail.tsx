@@ -1,10 +1,11 @@
 import { useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import type { Listing } from "@shared/schema";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { injectSchema } from "@/lib/schema";
+import { injectSchema, generateBreadcrumbSchema, combineSchemas } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +28,7 @@ export default function ListingDetail({ type }: ListingDetailProps) {
   const params = useParams();
   const slug = params.slug;
 
-  const { data: listing, isLoading } = useQuery({
+  const { data: listing, isLoading } = useQuery<Listing | null | undefined>({
     queryKey: [`/api/${type}s/${slug}`],
   });
 
@@ -69,30 +70,11 @@ export default function ListingDetail({ type }: ListingDetailProps) {
     const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";
     const directoryPath = `/${type}s`;
 
-    const breadcrumbSchema = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": window.location.origin
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": directoryTitle,
-          "item": window.location.origin + directoryPath
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": listing.name,
-          "item": window.location.href
-        }
-      ]
-    };
+    const breadcrumbSchema = generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: directoryTitle, url: directoryPath },
+      { name: listing.name, url: `/${type}s/${listing.slug}` }
+    ]);
 
     let itemSchema: any = {};
     
@@ -102,13 +84,13 @@ export default function ListingDetail({ type }: ListingDetailProps) {
         "@type": type === "tool" ? "SoftwareApplication" : "Service",
         "name": listing.name,
         "description": listing.shortDescription || listing.longDescription,
-        "url": window.location.href,
+        "url": `/${type}s/${listing.slug}`,
         ...(listing.logoUrl && { "image": listing.logoUrl }),
         ...(listing.websiteUrl && { "sameAs": listing.websiteUrl }),
-        ...(listing.publicPrice && {
+        ...(listing.pricingPublic && {
           "offers": {
             "@type": "Offer",
-            "price": listing.publicPrice,
+            "price": listing.pricingPublic,
             "priceCurrency": "USD"
           }
         })
@@ -119,19 +101,16 @@ export default function ListingDetail({ type }: ListingDetailProps) {
         "@type": "Person",
         "name": listing.name,
         "description": listing.shortDescription || listing.longDescription,
-        "url": window.location.href,
+        "url": `/${type}s/${listing.slug}`,
         ...(listing.logoUrl && { "image": listing.logoUrl }),
         ...(listing.websiteUrl && { "sameAs": listing.websiteUrl })
       };
     }
 
-    const cleanupBreadcrumb = injectSchema(breadcrumbSchema, "listing-detail-breadcrumb");
-    const cleanupItem = injectSchema(itemSchema, "listing-detail-item");
+    const combined = combineSchemas([breadcrumbSchema, itemSchema]);
+    const cleanup = injectSchema(combined, "listing-detail-schemas");
 
-    return () => {
-      cleanupBreadcrumb();
-      cleanupItem();
-    };
+    return cleanup;
   }, [listing, type]);
 
   const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";

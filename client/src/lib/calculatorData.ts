@@ -1,38 +1,38 @@
 // Country-based CPM/RPM data for different platforms
 export const countryCPMData = {
   // Tier 1 countries (High CPM)
-  "United States": { youtube: 7, blog: 18, tiktok: 5, twitch: 4.5 },
-  "Canada": { youtube: 6, blog: 15, tiktok: 4.2, twitch: 4 },
-  "United Kingdom": { youtube: 5.5, blog: 14, tiktok: 4, twitch: 3.8 },
-  "Australia": { youtube: 6.5, blog: 16, tiktok: 4.5, twitch: 4.2 },
-  "Germany": { youtube: 5, blog: 13, tiktok: 3.8, twitch: 3.5 },
-  "Norway": { youtube: 6, blog: 15, tiktok: 4.2, twitch: 4 },
-  "Switzerland": { youtube: 6.5, blog: 16, tiktok: 4.5, twitch: 4.2 },
-  "Netherlands": { youtube: 5.2, blog: 13, tiktok: 3.9, twitch: 3.6 },
+  "United States": { youtube: 7, youtubeshorts: 0.10, blog: 18, tiktok: 5, twitch: 4.5 },
+  "Canada": { youtube: 6, youtubeshorts: 0.09, blog: 15, tiktok: 4.2, twitch: 4 },
+  "United Kingdom": { youtube: 5.5, youtubeshorts: 0.08, blog: 14, tiktok: 4, twitch: 3.8 },
+  "Australia": { youtube: 6.5, youtubeshorts: 0.09, blog: 16, tiktok: 4.5, twitch: 4.2 },
+  "Germany": { youtube: 5, youtubeshorts: 0.075, blog: 13, tiktok: 3.8, twitch: 3.5 },
+  "Norway": { youtube: 6, youtubeshorts: 0.09, blog: 15, tiktok: 4.2, twitch: 4 },
+  "Switzerland": { youtube: 6.5, youtubeshorts: 0.10, blog: 16, tiktok: 4.5, twitch: 4.2 },
+  "Netherlands": { youtube: 5.2, youtubeshorts: 0.08, blog: 13, tiktok: 3.9, twitch: 3.6 },
   
   // Tier 2 countries (Medium CPM)
-  "France": { youtube: 4, blog: 10, tiktok: 3, twitch: 2.8 },
-  "Spain": { youtube: 3.5, blog: 9, tiktok: 2.7, twitch: 2.5 },
-  "Italy": { youtube: 3.5, blog: 9, tiktok: 2.7, twitch: 2.5 },
-  "Japan": { youtube: 4.5, blog: 11, tiktok: 3.5, twitch: 3.2 },
-  "South Korea": { youtube: 4, blog: 10, tiktok: 3.2, twitch: 3 },
-  "Singapore": { youtube: 4.5, blog: 11, tiktok: 3.5, twitch: 3.2 },
-  "UAE": { youtube: 4.2, blog: 10.5, tiktok: 3.3, twitch: 3.1 },
+  "France": { youtube: 4, youtubeshorts: 0.06, blog: 10, tiktok: 3, twitch: 2.8 },
+  "Spain": { youtube: 3.5, youtubeshorts: 0.05, blog: 9, tiktok: 2.7, twitch: 2.5 },
+  "Italy": { youtube: 3.5, youtubeshorts: 0.05, blog: 9, tiktok: 2.7, twitch: 2.5 },
+  "Japan": { youtube: 4.5, youtubeshorts: 0.07, blog: 11, tiktok: 3.5, twitch: 3.2 },
+  "South Korea": { youtube: 4, youtubeshorts: 0.06, blog: 10, tiktok: 3.2, twitch: 3 },
+  "Singapore": { youtube: 4.5, youtubeshorts: 0.07, blog: 11, tiktok: 3.5, twitch: 3.2 },
+  "UAE": { youtube: 4.2, youtubeshorts: 0.065, blog: 10.5, tiktok: 3.3, twitch: 3.1 },
   
   // Tier 3 countries (Lower CPM)
-  "Brazil": { youtube: 2, blog: 5, tiktok: 1.5, twitch: 1.4 },
-  "Mexico": { youtube: 2.2, blog: 5.5, tiktok: 1.7, twitch: 1.6 },
-  "India": { youtube: 1, blog: 3, tiktok: 0.8, twitch: 0.7 },
-  "Pakistan": { youtube: 0.8, blog: 2.5, tiktok: 0.6, twitch: 0.5 },
-  "Philippines": { youtube: 1.5, blog: 4, tiktok: 1.2, twitch: 1 },
-  "Indonesia": { youtube: 1.2, blog: 3.5, tiktok: 1, twitch: 0.9 },
-  "Thailand": { youtube: 1.8, blog: 4.5, tiktok: 1.4, twitch: 1.3 },
-  "Vietnam": { youtube: 1.5, blog: 4, tiktok: 1.2, twitch: 1.1 },
-  "Nigeria": { youtube: 1, blog: 3, tiktok: 0.8, twitch: 0.7 },
-  "South Africa": { youtube: 2, blog: 5, tiktok: 1.5, twitch: 1.4 },
+  "Brazil": { youtube: 2, youtubeshorts: 0.03, blog: 5, tiktok: 1.5, twitch: 1.4 },
+  "Mexico": { youtube: 2.2, youtubeshorts: 0.035, blog: 5.5, tiktok: 1.7, twitch: 1.6 },
+  "India": { youtube: 1, youtubeshorts: 0.015, blog: 3, tiktok: 0.8, twitch: 0.7 },
+  "Pakistan": { youtube: 0.8, youtubeshorts: 0.012, blog: 2.5, tiktok: 0.6, twitch: 0.5 },
+  "Philippines": { youtube: 1.5, youtubeshorts: 0.025, blog: 4, tiktok: 1.2, twitch: 1 },
+  "Indonesia": { youtube: 1.2, youtubeshorts: 0.02, blog: 3.5, tiktok: 1, twitch: 0.9 },
+  "Thailand": { youtube: 1.8, youtubeshorts: 0.03, blog: 4.5, tiktok: 1.4, twitch: 1.3 },
+  "Vietnam": { youtube: 1.5, youtubeshorts: 0.025, blog: 4, tiktok: 1.2, twitch: 1.1 },
+  "Nigeria": { youtube: 1, youtubeshorts: 0.015, blog: 3, tiktok: 0.8, twitch: 0.7 },
+  "South Africa": { youtube: 2, youtubeshorts: 0.03, blog: 5, tiktok: 1.5, twitch: 1.4 },
   
   // Mixed/Worldwide average
-  "Worldwide": { youtube: 3, blog: 8, tiktok: 2.5, twitch: 2.3 },
+  "Worldwide": { youtube: 3, youtubeshorts: 0.05, blog: 8, tiktok: 2.5, twitch: 2.3 },
 };
 
 export const countries = Object.keys(countryCPMData);
