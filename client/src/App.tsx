@@ -32,6 +32,11 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import TermsOfService from "@/pages/TermsOfService";
 import AboutUs from "@/pages/AboutUs";
 import Contact from "@/pages/Contact";
+import Signup from "@/pages/signup";
+import Login from "@/pages/login";
+import Dashboard from "@/pages/dashboard";
+import AdminPanel from "@/pages/admin/index";
+import IncomeBlueprint from "@/pages/income-blueprint";
 
 function Router() {
   return (
@@ -74,8 +79,19 @@ function Router() {
       
       {/* Other Pages */}
       <Route path="/premium" component={Premium} />
-      <Route path="/login" component={Auth} />
       <Route path="/submit" component={Submit} />
+      <Route path="/income-blueprint" component={IncomeBlueprint} />
+      
+      {/* Authentication */}
+      <Route path="/signup" component={Signup} />
+      <Route path="/login" component={Login} />
+      <Route path="/auth" component={Auth} />
+      
+      {/* User Dashboard */}
+      <Route path="/dashboard" component={Dashboard} />
+      
+      {/* Admin Panel */}
+      <Route path="/admin" component={AdminPanel} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
