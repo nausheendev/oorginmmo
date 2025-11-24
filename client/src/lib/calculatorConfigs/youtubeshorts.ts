@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries, countryCPMData } from "../calculatorData";
+import youtubeShortsHeaderImg from "@assets/stock_images/youtube_shorts_verti_57f67803.jpg";
 
 export const youtubeShortsConfig: CalculatorConfig = {
   type: "youtubeshorts",
   title: "YouTube Shorts Income Calculator",
   description: "Estimate your potential YouTube Shorts revenue from ads, creator bonuses, and monetization programs",
-  headerImage: "/placeholder-youtube-shorts.jpg",
+  headerImage: youtubeShortsHeaderImg,
   slug: "youtube-shorts",
   
   relatedCalculators: [

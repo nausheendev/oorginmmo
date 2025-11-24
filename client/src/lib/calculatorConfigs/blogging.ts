@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries } from "../calculatorData";
+import bloggingHeaderImg from "@assets/stock_images/blogger_writing_arti_fb5ebe51.jpg";
 
 export const bloggingConfig: CalculatorConfig = {
   type: "blogging",
   title: "Blogging Revenue Calculator",
   description: "Project your blog earnings with country-based RPM and monetization strategies",
-  headerImage: "/placeholder-blogging.jpg",
+  headerImage: bloggingHeaderImg,
   slug: "blogging",
   
   relatedCalculators: [

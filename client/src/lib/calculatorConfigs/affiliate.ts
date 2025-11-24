@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries } from "../calculatorData";
+import affiliateHeaderImg from "@assets/stock_images/affiliate_marketing__5fdc9059.jpg";
 
 export const affiliateConfig: CalculatorConfig = {
   type: "affiliate",
   title: "Affiliate Marketing Calculator",
   description: "Calculate your potential affiliate commissions with conversion optimization insights",
-  headerImage: "/placeholder-affiliate.jpg",
+  headerImage: affiliateHeaderImg,
   slug: "affiliate",
   
   relatedCalculators: [

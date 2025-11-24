@@ -1,10 +1,11 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
+import newsletterHeaderImg from "@assets/stock_images/newsletter_email_mar_8c7fbd00.jpg";
 
 export const newsletterConfig: CalculatorConfig = {
   type: "newsletter",
   title: "Newsletter Income Calculator",
   description: "Estimate earnings from newsletter sponsorships, premium subscriptions, and affiliate revenue",
-  headerImage: "/placeholder-newsletter.jpg",
+  headerImage: newsletterHeaderImg,
   slug: "newsletter",
   
   relatedCalculators: [

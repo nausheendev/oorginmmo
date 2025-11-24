@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries } from "../calculatorData";
+import youtubeHeaderImg from "@assets/stock_images/youtube_video_creato_a20236d4.jpg";
 
 export const youtubeConfig: CalculatorConfig = {
   type: "youtube",
   title: "YouTube Earnings Calculator",
   description: "Estimate your potential YouTube ad revenue with country-based CPM rates and expert insights",
-  headerImage: "/placeholder-youtube.jpg",
+  headerImage: youtubeHeaderImg,
   slug: "youtube",
   
   relatedCalculators: [

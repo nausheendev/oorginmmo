@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { instagramRates } from "../calculatorData";
+import instagramHeaderImg from "@assets/stock_images/instagram_influencer_1b77c44d.jpg";
 
 export const instagramConfig: CalculatorConfig = {
   type: "instagram",
   title: "Instagram Money Calculator",
   description: "Estimate your Instagram sponsored post and story earnings potential",
-  headerImage: "/placeholder-instagram.jpg",
+  headerImage: instagramHeaderImg,
   slug: "instagram",
   
   relatedCalculators: [

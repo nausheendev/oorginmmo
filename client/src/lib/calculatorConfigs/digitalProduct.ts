@@ -1,10 +1,11 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
+import digitalProductHeaderImg from "@assets/stock_images/digital_product_onli_94d1e1ed.jpg";
 
 export const digitalProductConfig: CalculatorConfig = {
   type: "digitalproduct",
   title: "Digital Product Profit Calculator",
   description: "Calculate potential revenue from selling ebooks, courses, templates, and digital downloads",
-  headerImage: "/placeholder-digital.jpg",
+  headerImage: digitalProductHeaderImg,
   slug: "digital-product",
   
   relatedCalculators: [

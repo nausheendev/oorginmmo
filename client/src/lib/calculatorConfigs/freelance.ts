@@ -1,5 +1,6 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { freelanceRates } from "../calculatorData";
+import freelanceHeaderImg from "@assets/stock_images/freelancer_working_o_f2fa0783.jpg";
 
 const skills = Object.keys(freelanceRates);
 
@@ -7,7 +8,7 @@ export const freelanceConfig: CalculatorConfig = {
   type: "freelance",
   title: "Freelance Rate Calculator",
   description: "Calculate your optimal hourly and project rates based on skill, experience, and market data",
-  headerImage: "/placeholder-freelance.jpg",
+  headerImage: freelanceHeaderImg,
   slug: "freelance",
   
   relatedCalculators: [

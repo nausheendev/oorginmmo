@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries, countryCPMData } from "../calculatorData";
+import tiktokHeaderImg from "@assets/stock_images/tiktok_content_creat_cbd39737.jpg";
 
 export const tiktokConfig: CalculatorConfig = {
   type: "tiktok",
   title: "TikTok Money Calculator",
   description: "Calculate your potential TikTok Creator Fund and brand partnership earnings",
-  headerImage: "/placeholder-tiktok.jpg",
+  headerImage: tiktokHeaderImg,
   slug: "tiktok",
   
   relatedCalculators: [

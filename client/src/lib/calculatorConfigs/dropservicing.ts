@@ -1,10 +1,11 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
+import dropservicingHeaderImg from "@assets/stock_images/freelancer_working_o_f2fa0783.jpg";
 
 export const dropservicingConfig: CalculatorConfig = {
   type: "dropservicing",
   title: "DropServicing Calculator",
   description: "Calculate profit margins from reselling services with outsourced fulfillment",
-  headerImage: "/placeholder-dropservice.jpg",
+  headerImage: dropservicingHeaderImg,
   slug: "dropservicing",
   
   relatedCalculators: [

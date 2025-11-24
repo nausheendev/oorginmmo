@@ -1,11 +1,12 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
 import { countries } from "../calculatorData";
+import twitchHeaderImg from "@assets/stock_images/twitch_streamer_gami_8669ea30.jpg";
 
 export const twitchConfig: CalculatorConfig = {
   type: "twitch",
   title: "Twitch Earnings Calculator",
   description: "Calculate your potential Twitch income from subscriptions, bits, ads, and donations",
-  headerImage: "/placeholder-twitch.jpg",
+  headerImage: twitchHeaderImg,
   slug: "twitch",
   
   relatedCalculators: [

@@ -1,10 +1,11 @@
 import { CalculatorConfig } from "@/pages/AdvancedCalculator";
+import dropshippingHeaderImg from "@assets/stock_images/dropshipping_ecommer_d1275baa.jpg";
 
 export const dropshippingConfig: CalculatorConfig = {
   type: "dropshipping",
   title: "Dropshipping Profit Calculator",
   description: "Estimate profit margins and monthly earnings for your dropshipping store",
-  headerImage: "/placeholder-dropshipping.jpg",
+  headerImage: dropshippingHeaderImg,
   slug: "dropshipping",
   
   relatedCalculators: [
