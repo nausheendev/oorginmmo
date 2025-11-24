@@ -158,3 +158,27 @@ export function combineSchemas(schemas: object[]) {
     }),
   };
 }
+
+// Helper to inject schema into document head and return cleanup function
+export function injectSchema(schema: object, id: string): () => void {
+  // Remove existing schema with this ID if present
+  const existing = document.getElementById(id);
+  if (existing) {
+    existing.remove();
+  }
+
+  // Create and inject new schema
+  const script = document.createElement("script");
+  script.id = id;
+  script.type = "application/ld+json";
+  script.textContent = JSON.stringify(schema);
+  document.head.appendChild(script);
+
+  // Return cleanup function
+  return () => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.remove();
+    }
+  };
+}

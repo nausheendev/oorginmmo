@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Progress } from "@/components/ui/progress";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { injectSchema, generateWebSiteSchema, generateOrganizationSchema, combineSchemas } from "@/lib/schema";
 import { 
   ArrowRight, 
   ArrowLeft,
@@ -154,6 +155,17 @@ export default function Home() {
         : [...prev.interests, interest],
     }));
   };
+
+  // Inject WebSite and Organization schema for SEO
+  useEffect(() => {
+    const websiteSchema = generateWebSiteSchema();
+    const organizationSchema = generateOrganizationSchema();
+    const combined = combineSchemas([websiteSchema, organizationSchema]);
+    
+    const cleanup = injectSchema(combined, "homepage-schemas");
+    
+    return cleanup;
+  }, []);
 
   const interestOptions = [
     "Content Creation", "E-commerce", "Freelancing", "Affiliate Marketing",
