@@ -9,6 +9,11 @@ import {
   newsletters,
   settings,
   calculatorFeedback,
+  otpVerifications,
+  emailSettings,
+  emailTemplates,
+  roles,
+  staff,
   type User,
   type InsertUser,
   type Listing,
@@ -25,6 +30,16 @@ import {
   type InsertSetting,
   type CalculatorFeedback,
   type InsertCalculatorFeedback,
+  type OtpVerification,
+  type InsertOtpVerification,
+  type EmailSettings,
+  type InsertEmailSettings,
+  type EmailTemplate,
+  type InsertEmailTemplate,
+  type Role,
+  type InsertRole,
+  type Staff,
+  type InsertStaff,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, or, like, inArray, sql } from "drizzle-orm";
@@ -74,6 +89,39 @@ export interface IStorage {
 
   // Calculator Feedback
   createCalculatorFeedback(feedback: InsertCalculatorFeedback): Promise<CalculatorFeedback>;
+
+  // OTP Verifications  
+  createOTP(otp: InsertOtpVerification): Promise<OtpVerification>;
+  getOTPByEmail(email: string, type: string): Promise<OtpVerification | undefined>;
+  verifyOTP(email: string, otp: string, type: string): Promise<boolean>;
+  deleteExpiredOTPs(): Promise<void>;
+
+  // Email Settings
+  getActiveEmailSettings(): Promise<EmailSettings | undefined>;
+  getEmailSettings(): Promise<EmailSettings[]>;
+  createEmailSettings(settings: InsertEmailSettings): Promise<EmailSettings>;
+  updateEmailSettings(id: string, data: Partial<EmailSettings>): Promise<EmailSettings | undefined>;
+
+  // Email Templates
+  getEmailTemplates(): Promise<EmailTemplate[]>;
+  getEmailTemplateBySlug(slug: string): Promise<EmailTemplate | undefined>;
+  createEmailTemplate(template: InsertEmailTemplate): Promise<EmailTemplate>;
+  updateEmailTemplate(id: string, data: Partial<EmailTemplate>): Promise<EmailTemplate | undefined>;
+  deleteEmailTemplate(id: string): Promise<void>;
+
+  // Roles
+  getRoles(): Promise<Role[]>;
+  getRole(id: string): Promise<Role | undefined>;
+  createRole(role: InsertRole): Promise<Role>;
+  updateRole(id: string, data: Partial<Role>): Promise<Role | undefined>;
+  deleteRole(id: string): Promise<void>;
+
+  // Staff
+  getStaff(): Promise<Staff[]>;
+  getStaffByUserId(userId: string): Promise<Staff | undefined>;
+  createStaff(staffMember: InsertStaff): Promise<Staff>;
+  updateStaff(id: string, data: Partial<Staff>): Promise<Staff | undefined>;
+  deleteStaff(id: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -293,6 +341,185 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return feedback;
+  }
+
+  // OTP Verifications
+  async createOTP(insertOtp: InsertOtpVerification): Promise<OtpVerification> {
+    const [otp] = await db
+      .insert(otpVerifications)
+      .values(insertOtp)
+      .returning();
+    return otp;
+  }
+
+  async getOTPByEmail(email: string, type: string): Promise<OtpVerification | undefined> {
+    const [otp] = await db
+      .select()
+      .from(otpVerifications)
+      .where(and(eq(otpVerifications.email, email), eq(otpVerifications.type, type)))
+      .orderBy(sql`${otpVerifications.createdAt} DESC`)
+      .limit(1);
+    return otp || undefined;
+  }
+
+  async verifyOTP(email: string, otpCode: string, type: string): Promise<boolean> {
+    const otp = await this.getOTPByEmail(email, type);
+    
+    if (!otp || otp.verified) {
+      return false;
+    }
+
+    if (new Date() > otp.expiresAt) {
+      return false;
+    }
+
+    if (otp.otp !== otpCode) {
+      return false;
+    }
+
+    // Mark OTP as verified
+    await db
+      .update(otpVerifications)
+      .set({ verified: true })
+      .where(eq(otpVerifications.id, otp.id));
+
+    return true;
+  }
+
+  async deleteExpiredOTPs(): Promise<void> {
+    await db
+      .delete(otpVerifications)
+      .where(sql`${otpVerifications.expiresAt} < NOW()`);
+  }
+
+  // Email Settings
+  async getActiveEmailSettings(): Promise<EmailSettings | undefined> {
+    const [settings] = await db
+      .select()
+      .from(emailSettings)
+      .where(eq(emailSettings.isActive, true))
+      .limit(1);
+    return settings || undefined;
+  }
+
+  async getEmailSettings(): Promise<EmailSettings[]> {
+    return await db.select().from(emailSettings);
+  }
+
+  async createEmailSettings(insertSettings: InsertEmailSettings): Promise<EmailSettings> {
+    const [settings] = await db
+      .insert(emailSettings)
+      .values(insertSettings)
+      .returning();
+    return settings;
+  }
+
+  async updateEmailSettings(id: string, data: Partial<EmailSettings>): Promise<EmailSettings | undefined> {
+    const [settings] = await db
+      .update(emailSettings)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(emailSettings.id, id))
+      .returning();
+    return settings || undefined;
+  }
+
+  // Email Templates
+  async getEmailTemplates(): Promise<EmailTemplate[]> {
+    return await db.select().from(emailTemplates);
+  }
+
+  async getEmailTemplateBySlug(slug: string): Promise<EmailTemplate | undefined> {
+    const [template] = await db
+      .select()
+      .from(emailTemplates)
+      .where(eq(emailTemplates.slug, slug));
+    return template || undefined;
+  }
+
+  async createEmailTemplate(insertTemplate: InsertEmailTemplate): Promise<EmailTemplate> {
+    const [template] = await db
+      .insert(emailTemplates)
+      .values(insertTemplate)
+      .returning();
+    return template;
+  }
+
+  async updateEmailTemplate(id: string, data: Partial<EmailTemplate>): Promise<EmailTemplate | undefined> {
+    const [template] = await db
+      .update(emailTemplates)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(emailTemplates.id, id))
+      .returning();
+    return template || undefined;
+  }
+
+  async deleteEmailTemplate(id: string): Promise<void> {
+    await db.delete(emailTemplates).where(eq(emailTemplates.id, id));
+  }
+
+  // Roles
+  async getRoles(): Promise<Role[]> {
+    return await db.select().from(roles);
+  }
+
+  async getRole(id: string): Promise<Role | undefined> {
+    const [role] = await db.select().from(roles).where(eq(roles.id, id));
+    return role || undefined;
+  }
+
+  async createRole(insertRole: InsertRole): Promise<Role> {
+    const [role] = await db
+      .insert(roles)
+      .values(insertRole)
+      .returning();
+    return role;
+  }
+
+  async updateRole(id: string, data: Partial<Role>): Promise<Role | undefined> {
+    const [role] = await db
+      .update(roles)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(roles.id, id))
+      .returning();
+    return role || undefined;
+  }
+
+  async deleteRole(id: string): Promise<void> {
+    await db.delete(roles).where(eq(roles.id, id));
+  }
+
+  // Staff
+  async getStaff(): Promise<Staff[]> {
+    return await db.select().from(staff);
+  }
+
+  async getStaffByUserId(userId: string): Promise<Staff | undefined> {
+    const [staffMember] = await db
+      .select()
+      .from(staff)
+      .where(eq(staff.userId, userId));
+    return staffMember || undefined;
+  }
+
+  async createStaff(insertStaff: InsertStaff): Promise<Staff> {
+    const [staffMember] = await db
+      .insert(staff)
+      .values(insertStaff)
+      .returning();
+    return staffMember;
+  }
+
+  async updateStaff(id: string, data: Partial<Staff>): Promise<Staff | undefined> {
+    const [staffMember] = await db
+      .update(staff)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(staff.id, id))
+      .returning();
+    return staffMember || undefined;
+  }
+
+  async deleteStaff(id: string): Promise<void> {
+    await db.delete(staff).where(eq(staff.id, id));
   }
 }
 

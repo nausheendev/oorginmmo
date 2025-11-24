@@ -9,17 +9,22 @@ export const listingTypeEnum = pgEnum("listing_type", ["tool", "service", "mento
 export const listingStatusEnum = pgEnum("listing_status", ["pending", "approved", "rejected"]);
 export const userRoleEnum = pgEnum("user_role", ["user", "admin", "moderator", "editor"]);
 export const blueprintStatusEnum = pgEnum("blueprint_status", ["draft", "generated", "delivered"]);
+export const otpTypeEnum = pgEnum("otp_type", ["email_verification", "password_reset"]);
 
 // Users table
 export const users = pgTable("users", {
   id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  password: text("password"),
+  googleId: text("google_id").unique(),
   name: text("name"),
   role: userRoleEnum("role").default("user").notNull(),
   isPremium: boolean("is_premium").default(false).notNull(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   verificationToken: text("verification_token"),
+  whatsAppNumber: text("whatsapp_number"),
+  whatsAppVerified: boolean("whatsapp_verified").default(false).notNull(),
+  listingsCount: jsonb("listings_count").default({ tool: 0, service: 0, mentor: 0 }).$type<{ tool: number; service: number; mentor: number }>(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -160,6 +165,72 @@ export const calculatorFeedback = pgTable("calculator_feedback", {
   createdAtIdx: index("calc_feedback_created_idx").on(table.createdAt),
 }));
 
+// OTP Verifications
+export const otpVerifications = pgTable("otp_verifications", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  otp: text("otp").notNull(),
+  type: otpTypeEnum("type").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  verified: boolean("verified").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  emailIdx: index("otp_email_idx").on(table.email),
+  expiresAtIdx: index("otp_expires_idx").on(table.expiresAt),
+}));
+
+// Email Settings
+export const emailSettings = pgTable("email_settings", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  fromName: text("from_name").notNull(),
+  fromEmail: text("from_email").notNull(),
+  smtpHost: text("smtp_host").notNull(),
+  smtpPort: integer("smtp_port").notNull(),
+  smtpUsername: text("smtp_username").notNull(),
+  smtpPassword: text("smtp_password").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Email Templates
+export const emailTemplates = pgTable("email_templates", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  subject: text("subject").notNull(),
+  htmlBody: text("html_body").notNull(),
+  textBody: text("text_body"),
+  variables: text("variables").array(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  slugIdx: index("email_templates_slug_idx").on(table.slug),
+}));
+
+// Roles
+export const roles = pgTable("roles", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  slug: text("slug").notNull().unique(),
+  description: text("description"),
+  permissions: text("permissions").array().notNull().default([]),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+// Staff
+export const staff = pgTable("staff", {
+  id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id", { length: 255 }).references(() => users.id, { onDelete: "cascade" }).notNull(),
+  roleId: varchar("role_id", { length: 255 }).references(() => roles.id, { onDelete: "set null" }),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  userIdx: index("staff_user_idx").on(table.userId),
+  roleIdx: index("staff_role_idx").on(table.roleId),
+}));
+
 // Admin settings
 export const settings = pgTable("settings", {
   id: varchar("id", { length: 255 }).primaryKey().default(sql`gen_random_uuid()`),
@@ -216,7 +287,7 @@ export const insertUserSchema = createInsertSchema(users).omit({
   createdAt: true,
 }).extend({
   email: z.string().email(),
-  password: z.string().min(8),
+  password: z.string().min(8).optional(),
 });
 
 export const insertCategorySchema = createInsertSchema(categories).omit({
@@ -268,6 +339,37 @@ export const insertCalculatorFeedbackSchema = createInsertSchema(calculatorFeedb
   comment: z.string().optional(),
 });
 
+export const insertOtpVerificationSchema = createInsertSchema(otpVerifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertEmailSettingsSchema = createInsertSchema(emailSettings).omit({
+  id: true,
+  updatedAt: true,
+}).extend({
+  fromEmail: z.string().email(),
+  smtpPort: z.number().min(1).max(65535),
+});
+
+export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertRoleSchema = createInsertSchema(roles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertStaffSchema = createInsertSchema(staff).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -295,3 +397,18 @@ export type InsertSetting = z.infer<typeof insertSettingSchema>;
 
 export type CalculatorFeedback = typeof calculatorFeedback.$inferSelect;
 export type InsertCalculatorFeedback = z.infer<typeof insertCalculatorFeedbackSchema>;
+
+export type OtpVerification = typeof otpVerifications.$inferSelect;
+export type InsertOtpVerification = z.infer<typeof insertOtpVerificationSchema>;
+
+export type EmailSettings = typeof emailSettings.$inferSelect;
+export type InsertEmailSettings = z.infer<typeof insertEmailSettingsSchema>;
+
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
+export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
+
+export type Role = typeof roles.$inferSelect;
+export type InsertRole = z.infer<typeof insertRoleSchema>;
+
+export type Staff = typeof staff.$inferSelect;
+export type InsertStaff = z.infer<typeof insertStaffSchema>;
