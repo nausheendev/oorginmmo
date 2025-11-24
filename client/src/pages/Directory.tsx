@@ -145,8 +145,45 @@ export default function Directory({ type, title, description }: DirectoryProps) 
     </div>
   );
 
-  // Inject schema markup for breadcrumbs and directory
+  // Set page head (title, meta tags) and inject schema markup
   useEffect(() => {
+    // Set page title
+    document.title = `${title} - Oorgin`;
+
+    // Set meta description
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (!metaDescription) {
+      metaDescription = document.createElement('meta');
+      metaDescription.setAttribute('name', 'description');
+      document.head.appendChild(metaDescription);
+    }
+    metaDescription.setAttribute('content', description);
+
+    // Set Open Graph tags
+    const ogTags = [
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: `https://oorgin.com/${type}s` }
+    ];
+
+    ogTags.forEach(({ property, content }) => {
+      let tag = document.querySelector(`meta[property="${property}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute('property', property);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    });
+
+    // Remove og:image from directory pages to prevent stale metadata
+    const ogImageTag = document.querySelector('meta[property="og:image"]');
+    if (ogImageTag) {
+      ogImageTag.remove();
+    }
+
+    // Inject schema markup
     const breadcrumbSchema = generateBreadcrumbSchema([
       { name: "Home", url: "/" },
       { name: title, url: `/${type}s` }

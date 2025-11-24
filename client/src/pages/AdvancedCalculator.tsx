@@ -447,17 +447,17 @@ export default function AdvancedCalculator({ config }: { config: CalculatorConfi
               <CardContent>
                 <div className="grid md:grid-cols-2 gap-4">
                   {config.relatedCalculators.map((calc, idx) => (
-                    <Link key={idx} href={calc.href}>
-                      <div 
-                        className="p-4 rounded-lg border hover-elevate active-elevate-2 cursor-pointer transition-all"
-                        data-testid={`link-related-calc-${calc.name.toLowerCase().replace(/\s+/g, "-")}`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <h3 className="font-semibold">{calc.name}</h3>
-                          <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <p className="text-sm text-muted-foreground">{calc.description}</p>
+                    <Link 
+                      key={idx} 
+                      href={calc.href}
+                      className="block p-4 rounded-lg border hover-elevate active-elevate-2 cursor-pointer transition-all"
+                      data-testid={`link-related-calc-${calc.name.toLowerCase().replace(/\s+/g, "-")}`}
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="font-semibold">{calc.name}</h3>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
                       </div>
+                      <p className="text-sm text-muted-foreground">{calc.description}</p>
                     </Link>
                   ))}
                 </div>

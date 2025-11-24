@@ -32,44 +32,63 @@ export default function ListingDetail({ type }: ListingDetailProps) {
     queryKey: [`/api/${type}s/${slug}`],
   });
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-8">
-          <Skeleton className="h-64 w-full mb-8" />
-          <div className="grid md:grid-cols-[1fr_380px] gap-8">
-            <div className="space-y-6">
-              <Skeleton className="h-96 w-full" />
-              <Skeleton className="h-64 w-full" />
-            </div>
-            <Skeleton className="h-96 w-full" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!listing) {
-    return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <div className="container mx-auto px-4 py-16 text-center">
-          <h1 className="text-2xl font-bold mb-4">Listing Not Found</h1>
-          <p className="text-muted-foreground">The listing you're looking for doesn't exist.</p>
-        </div>
-        <Footer />
-      </div>
-    );
-  }
-
-  // Inject schema markup
+  // Set page head and inject schema markup (MUST be before conditional returns)
   useEffect(() => {
     if (!listing) return;
 
     const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";
     const directoryPath = `/${type}s`;
 
+    // Set page title
+    document.title = `${listing.name} - ${directoryTitle} - Oorgin`;
+
+    // Set meta description
+    const metaDesc = listing.shortDescription || listing.longDescription || `Discover ${listing.name} on Oorgin`;
+    let metaDescription = document.querySelector('meta[name="description"]');
+    if (!metaDescription) {
+      metaDescription = document.createElement('meta');
+      metaDescription.setAttribute('name', 'description');
+      document.head.appendChild(metaDescription);
+    }
+    metaDescription.setAttribute('content', metaDesc);
+
+    // Set Open Graph tags
+    const ogTags = [
+      { property: 'og:title', content: listing.name },
+      { property: 'og:description', content: metaDesc },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: `https://oorgin.com/${type}s/${listing.slug}` }
+    ];
+
+    ogTags.forEach(({ property, content }) => {
+      let tag = document.querySelector(`meta[property="${property}"]`);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute('property', property);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute('content', content);
+    });
+
+    // Handle og:image separately to ensure proper cleanup
+    const ogImageTag = document.querySelector('meta[property="og:image"]');
+    if (listing.logoUrl) {
+      if (!ogImageTag) {
+        const newTag = document.createElement('meta');
+        newTag.setAttribute('property', 'og:image');
+        newTag.setAttribute('content', listing.logoUrl);
+        document.head.appendChild(newTag);
+      } else {
+        ogImageTag.setAttribute('content', listing.logoUrl);
+      }
+    } else {
+      // Remove og:image if no logo exists
+      if (ogImageTag) {
+        ogImageTag.remove();
+      }
+    }
+
+    // Inject schema markup
     const breadcrumbSchema = generateBreadcrumbSchema([
       { name: "Home", url: "/" },
       { name: directoryTitle, url: directoryPath },
@@ -112,6 +131,38 @@ export default function ListingDetail({ type }: ListingDetailProps) {
 
     return cleanup;
   }, [listing, type]);
+
+  // Conditional returns AFTER all hooks
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-8">
+          <Skeleton className="h-64 w-full mb-8" />
+          <div className="grid md:grid-cols-[1fr_380px] gap-8">
+            <div className="space-y-6">
+              <Skeleton className="h-96 w-full" />
+              <Skeleton className="h-64 w-full" />
+            </div>
+            <Skeleton className="h-96 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!listing) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Header />
+        <div className="container mx-auto px-4 py-16 text-center">
+          <h1 className="text-2xl font-bold mb-4">Listing Not Found</h1>
+          <p className="text-muted-foreground">The listing you're looking for doesn't exist.</p>
+        </div>
+        <Footer />
+      </div>
+    );
+  }
 
   const directoryTitle = type === "tool" ? "Tools" : type === "service" ? "Services" : "Mentors";
   const directoryPath = `/${type}s`;
